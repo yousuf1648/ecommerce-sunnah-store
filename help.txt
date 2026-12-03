@@ -1,0 +1,74 @@
+    $categorys = Category::all();
+        foreach ($categorys as $key => $category) {
+        // ------api-----------
+        $url = "https://accounts.rainbowgadget.com.bd/api/category-add";
+        
+        $data = [
+            "name" => $category->name
+        ];
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        $response = curl_exec($ch);
+        curl_close($ch);
+
+        // ------api end-----------
+        }
+        
+        return 'done';
+
+------------------------------
+        $prices = ProductPrice::all();
+        foreach ($prices as $key => $price) {
+            // -------for software api ----
+            $category = Category::find($price->Product->category_id);
+
+            if($price->Product->brand_id){
+                $brand = Brand::find($price->Product->brand_id);
+                $brandname = $brand->name;
+            } else {
+                $brandname = null;
+            }
+            
+            $url = "https://accounts.rainbowgadget.com.bd/api/product-add";
+            
+            $data = [
+                "name" => $price->title,
+                "category" => $category->name,
+                "brand" => $brandname
+            ];
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+            curl_close($ch);
+            // -------for software api end ----
+        }
+        return 'ok';
+-----------------------------
+$brands = Brand::all();
+        foreach ($brands as $key => $brand) {
+            // -------for software api ----
+        $url = "https://accounts.rainbowgadget.com.bd/api/brand-add";
+        
+        $data = [
+            "name" => $brand->name
+        ];
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        $response = curl_exec($ch);
+        curl_close($ch);
+        // -------for software api end ----
+        }
+
+        return 'done';
