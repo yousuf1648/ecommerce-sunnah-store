@@ -5,17 +5,16 @@
 @endsection
 
 @section('meta')
-
-   <meta name='subject' content='ecommerce's subject'>
-      <meta name='title' content='{{$title}} : {{ config('app.name') }}'>
-      <meta name='description' content='@if (isset(website()->meta_tag)) {{website()->meta_tag}} @endif'>
-      <meta name='keywords' content='@if (isset(website()->meta_keyword)) {{website()->meta_keyword}} @endif'>
-      <meta name='copyright' content='websolutionbd24.com'>
-      <meta name='author' content='yousuf1648|websolutionbd24.com'>
+   <meta name='subject' content='ecommerce'>
+   <meta name='title' content='{{$title}} : {{ config('app.name') }}'>
+   <meta name='description' content='@if (isset(website()->meta_tag)) {{website()->meta_tag}} @endif'>
+   <meta name='keywords' content='@if (isset(website()->meta_keyword)) {{website()->meta_keyword}} @endif'>
+   <meta name='copyright' content='websolutionbd24.com'>
+   <meta name='author' content='yousuf1648|websolutionbd24.com'>
 @endsection
 
 @push('css')
-
+    <link rel="stylesheet" href="{{ asset('assets/css/contact.css') }}?v={{ filemtime(public_path('assets/css/contact.css')) }}">
 @endpush
 
 @section('content')
@@ -30,109 +29,91 @@
     </div>
 </section>
 
-<div class="info-page p-tb-15">
-    <div class="container body">
-        <div class="">
-            <div class="row m-tb-30">
-                <div class="col-md-4">
-                    <div class="c-card ws-box">
-                        <div class="ic">
-                            <a href="javascript:void()"><i class="material-icons">phone</i></a>
-                        </div>
-                        <div class="each-card-text">
-                            <label class="label">Contact Us (10 AM - 7 PM)</label>
-                            <span class="blurb">
-                                {!!website()->phone!!}
-                            </span>
-                        </div>
-                    </div>
-                </div>
+<section class="ff-contact-page">
+    <div class="container">
+        <div class="ff-contact-header">
+            <h1>Contact Us</h1>
+            <p>যেকোনো প্রশ্ন, অর্ডার বা তথ্যের জন্য আমাদের সাথে যোগাযোগ করুন</p>
+        </div>
 
-                <div class="col-md-4">
-                    <div class="c-card ws-box">
-                        <div class="ic">
-                            <a href="mailto:{{website()->email}}"><i class="material-icons">email</i></a>
-                        </div>
-                        <div class="each-card-text">
-                            <label class="label">Email</label>
-                            <span class="blurb">{{website()->email}}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="c-card ws-box">
-                        <div class="ic">
-                            <a href="mailto:webteam@startechbd.com"><i class="material-icons">map</i></a>
-                        </div>
-                        <div class="each-card-text">
-                            <label class="label">Address</label>
-                            <span class="blurb">{{website()->address}}</span>
-                        </div>
+        <div class="ff-contact-cards">
+            <div class="ff-contact-card">
+                <span class="ff-contact-icon"><i class="material-icons">phone</i></span>
+                <div>
+                    <span class="ff-contact-card-label">Contact Us (10 AM - 7 PM)</span>
+                    <div class="ff-contact-card-val">
+                        <a href="tel:{{ website()->phone ?? '' }}">{!! website()->phone ?? '' !!}</a>
                     </div>
                 </div>
             </div>
-            <div class="showroom">
-                <div class="address">
-                    <div class="address-inner d-block p-0 m-tb-15">
+
+            <div class="ff-contact-card">
+                <span class="ff-contact-icon"><i class="material-icons">email</i></span>
+                <div>
+                    <span class="ff-contact-card-label">Email</span>
+                    <div class="ff-contact-card-val">
+                        <a href="mailto:{{ website()->email ?? '' }}">{{ website()->email ?? '' }}</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ff-contact-card">
+                <span class="ff-contact-icon"><i class="material-icons">location_on</i></span>
+                <div>
+                    <span class="ff-contact-card-label">Address</span>
+                    <div class="ff-contact-card-val">{{ website()->address ?? '' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="ff-contact-panel">
+                    <h2>Our Location</h2>
+                    <div class="ff-contact-map">
+                        {!! website()->google_map ?? '' !!}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="ff-contact-panel">
+                    <h2>Send Us a Message</h2>
+                    <form action="{{ route('contuct_form') }}" method="post" class="ff-contact-form">
+                        @csrf
+                        <div class="form-group mb-3">
+                            <label>Your Name <span class="text-danger">*</span></label>
+                            <input type="text" required name="name" class="form-control" placeholder="Your Name">
+                        </div>
+
                         <div class="row">
-                            
                             <div class="col-md-6">
-                                <div class="contact-map">
-                                    {!!website()->google_map!!}
+                                <div class="form-group mb-3">
+                                    <label>Your Email <span class="text-danger">*</span></label>
+                                    <input type="email" name="email" class="form-control" required placeholder="Your Email">
                                 </div>
-                                <br>
                             </div>
-
                             <div class="col-md-6">
-                                <h2 class="title">Send Us a Massage</h2>
-                                <div class="contact-form">
-                                        <form action="{{ route('contuct_form') }}" method="post">
-                                            @csrf
-                                            
-                                            <div class="form-group mb-3">
-                                                <label>Your Name</label>
-                                                <input type="text" required name="name" class="form-control" placeholder="Your Name *">
-                                                <div class="border"></div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div class="form-group mb-3">
-                                                        <label>Your Email</label>
-                                                        <input type="email" name="email" class="form-control" required placeholder="Your Email *">
-                                                        <div class="border"></div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="form-group mb-3">
-                                                        <label>Your Phone</label>
-                                                        <input type="text" required name="phone" class="form-control" placeholder="Your Phone  *">
-                                                        <div class="border"></div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="form-group mb-3">
-                                                <label for="form-message">Message</label>
-                                                <textarea required  name="message" class="form-control" placeholder="Write your message  *" id="exampleFormControlTextarea1" rows="3"></textarea>
-                                            </div>
-                                            <input type="submit" class="btn btn-primary btn-lg" value="Send">
-                                        </form>
+                                <div class="form-group mb-3">
+                                    <label>Your Phone <span class="text-danger">*</span></label>
+                                    <input type="text" required name="phone" class="form-control" placeholder="01XXXXXXXXX">
                                 </div>
                             </div>
                         </div>
-                    </div>
+
+                        <div class="form-group mb-4">
+                            <label for="exampleFormControlTextarea1">Message <span class="text-danger">*</span></label>
+                            <textarea required name="message" class="form-control" placeholder="Write your message..." id="exampleFormControlTextarea1" rows="4"></textarea>
+                        </div>
+
+                        <button type="submit" class="ff-contact-submit">Send Message</button>
+                    </form>
                 </div>
-
             </div>
-
         </div>
     </div>
-</div>
-
-
+</section>
 @endsection
 
 @push('js')
-
-
 @endpush

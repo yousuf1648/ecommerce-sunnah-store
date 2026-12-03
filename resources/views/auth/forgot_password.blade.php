@@ -7,7 +7,7 @@
 @endsection
 
 @push('css')
-
+    <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}?v={{ filemtime(public_path('assets/css/auth.css')) }}">
 @endpush
 
 @section('content')
@@ -24,26 +24,29 @@
 
 <div class="container ac-layout before-login">
     <div class="panel m-auto">
+        <div class="p-head"><h2 class="text-center">Reset Password</h2></div>
+        <div class="p-body">
         <form method="post" action="{{ route('forgot_password_post') }}">
             @csrf
 
-            <input id="phone" type="text" class="mt-3 @error('phone') is-invalid @enderror form-control" name="phone" value="{{ old('phone') }}" required autocomplete="phone" placeholder="Enter your phone number (আপনার ফোন নম্বর লিখুন)">
+            <div class="form-group mb-3">
+                <label for="phone">Phone Number (আপনার ফোন নম্বর)</label>
+                <input id="phone" type="text" class="@error('phone') is-invalid @enderror form-control" name="phone" value="{{ old('phone') }}" required autocomplete="phone" placeholder="01XXXXXXXXX">
 
-            @error('phone')
-                <span class="invalid-feedback" role="alert">
-                    <strong>{{ $message }}</strong>
-                </span>
-            @enderror
+                @error('phone')
+                    <span class="invalid-feedback" role="alert">
+                        <strong>{{ $message }}</strong>
+                    </span>
+                @enderror
+            </div>
 
-            <br>
+            <button type="submit" class="btn btn-primary w-100 mb-3"><span>Reset Password</span></button>
 
-            <button type="submit" class="btn btn-primary w-100 m-b-15"><span>Reset Password</span></button>
-
-            <h5 class="text-center mt-3 mb-0">
-                Back to <a class="btn-link" href="{{ route('login') }}">Login</a>
-            </h5>
-            
+            <p class="text-center mt-2 mb-0" style="font-size: 14px;">
+                Back to <a class="font-weight-bold" href="{{ route('login') }}">Login</a>
+            </p>
         </form>
+        </div>
     </div>
 </div>
 

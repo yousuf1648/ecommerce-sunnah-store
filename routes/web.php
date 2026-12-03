@@ -17,6 +17,7 @@ Route::get('/policy/{slug}','HomeController@policy')->name('policy');
 Route::get('/contact','HomeController@contact')->name('contact');
 Route::post('/contuct-form','HomeController@contuct_form')->name('contuct_form');
 Route::get('/type/{slug}','HomeController@product_type')->name('product_type');
+Route::get('/video-gallery','HomeController@video_gallery')->name('video_gallery');
 
 Route::get('/category/{slug}','PageController@category')->name('category');
 Route::get('/product/{slug}','PageController@product_details')->name('product_details');
@@ -132,6 +133,7 @@ Route::group(['as'=>'admin.','prefix'=>'admin','namespace'=>'Admin','middleware'
     Route::resource('slider','SliderController');
     Route::resource('policy','PolicyController');
     Route::resource('banner','BannerController');
+    Route::resource('video','VideoController');
     // for contact message
     Route::resource('message','MessageController');
 

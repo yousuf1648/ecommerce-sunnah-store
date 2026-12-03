@@ -19,7 +19,7 @@
 @endsection
 
 @push('css')
-
+    <link rel="stylesheet" href="{{ asset('assets/css/user-panel.css') }}?v={{ filemtime(public_path('assets/css/user-panel.css')) }}">
 @endpush
 
 @section('content')

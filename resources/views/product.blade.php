@@ -42,22 +42,8 @@
 <section class="p-item-page p-tb-15">
     <div class="container">
         <div class="row">
-            <column id="column-left" class="col-sm-3">
-                @include('layouts.frontend.partial.sidebar')
-            </column>
-            <div id="content" class="col-xs-12 col-md-9 product-listing">
-                <div class="top-bar ws-box" style="height: 50px;">
-                    <div class="row">
-                        <div class="col-sm-4 col-xs-2 actions">
-                            <button class="tool-btn" id="lc-toggle"><i class="material-icons">filter_list</i> Filter</button>
-                            <label class="page-heading m-hide">{{$title}}</label>
-                        </div>
-                        <div class="col-sm-8 col-xs-10 show-sort">
-
-                        </div>
-
-                    </div>
-                </div>
+            <div id="content" class="col-xs-12 col-md-12 product-listing">
+                @include('layouts.frontend.partial.sort_bar')
                 <div class="main-content p-items-wrap">
                     @include('layouts.frontend.partial.product')
                 </div>

@@ -1,0 +1,91 @@
+/* ==========================================================================
+   Policy Page (FalaqFood Green & White Theme)
+   ========================================================================== */
+.ff-policy-page {
+  background: var(--ff-bg, #f8faf8);
+  padding: 20px 0 48px;
+}
+
+.ff-policy-card {
+  max-width: 960px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-top: 5px solid #159758;
+  border-radius: 18px;
+  padding: 30px 32px;
+  box-shadow: 0 6px 22px rgba(21, 151, 88, 0.05);
+}
+
+.ff-policy-head {
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ff-policy-head h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: #212b36;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.ff-policy-body {
+  font-size: 15px;
+  line-height: 1.85;
+  color: #374151;
+}
+
+.ff-policy-body h2,
+.ff-policy-body h3,
+.ff-policy-body h4 {
+  color: #15803d;
+  font-weight: 700;
+  margin-top: 24px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.ff-policy-body h2 {
+  font-size: 20px;
+}
+
+.ff-policy-body h3 {
+  font-size: 17px;
+}
+
+.ff-policy-body p {
+  margin-bottom: 14px;
+}
+
+.ff-policy-body ul,
+.ff-policy-body ol {
+  padding-left: 22px;
+  margin-bottom: 16px;
+}
+
+.ff-policy-body ul li {
+  list-style-type: disc;
+  margin-bottom: 6px;
+}
+
+.ff-policy-body ol li {
+  list-style-type: decimal;
+  margin-bottom: 6px;
+}
+
+.ff-policy-body a {
+  color: #159758;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .ff-policy-card {
+    padding: 20px 18px;
+  }
+  .ff-policy-head h1 {
+    font-size: 21px;
+  }
+}

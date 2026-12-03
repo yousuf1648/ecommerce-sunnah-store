@@ -10,13 +10,14 @@
 @endsection
 
 @push('css')
+    <link rel="stylesheet" href="{{ asset('assets/css/user-panel.css') }}?v={{ filemtime(public_path('assets/css/user-panel.css')) }}">
     <style>
         #info {
             cursor: pointer;
-            color: #93C6F2;
+            color: #159758;
         }
         #info:hover {
-            color: #007bff;
+            color: #107340;
         }
     </style>
 @endpush

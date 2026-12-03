@@ -7,7 +7,7 @@
 @endsection
 
 @push('css')
-
+    <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}?v={{ filemtime(public_path('assets/css/auth.css')) }}">
 @endpush
 
 @section('content')

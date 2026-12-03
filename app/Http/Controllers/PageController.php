@@ -33,14 +33,15 @@ class PageController extends Controller
         return view('product_details',compact('product','related_product','search','reviews','five_star','four_star','thr_star','two_star','one_star','total','punits'));
     }
 
-    public function category($slug)
+    public function category(Request $request, $slug)
     {
         $cat= Category::where('slug',$slug)->first();
 
         $title = $cat->name;
         $all_category = $this->get_category($cat->id);
+        $sort = $request->get('sort', '');
 
-        $products=Product::whereIn('category_id',$all_category)->where('status','Active')->latest()->paginate(24);
+        $products=Product::whereIn('category_id',$all_category)->where('status','Active')->applySort($sort)->paginate(24)->appends($request->only('sort'));
         $pbrand_id = Product::whereIn('category_id',$all_category)->where('status','Active')->orderBy('brand_id','asc')->distinct()->get(['brand_id']);
         $all_product_id = Product::whereIn('category_id',$all_category)->where('status','Active')->distinct()->get(['id']);
 

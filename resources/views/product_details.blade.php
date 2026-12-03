@@ -19,6 +19,7 @@
 
 @push('css')
   <link rel="stylesheet" href="{{ asset('css/review.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/product-details.css') }}?v={{ filemtime(public_path('assets/css/product-details.css')) }}">
 
   <script type='text/javascript' src='https://platform-api.sharethis.com/js/sharethis.js#property=6720d2ccd01e2b0012552830&product=sop' async='async'></script>
 
@@ -55,7 +56,7 @@
                 <div class="col-lg-9 col-md-12">
                     <div class="navs">
                         <ul class="nav">
-                            <li data-area="description">Description</li>
+                            <li class="active" data-area="description">Description</li>
                             <li data-area="write-review">Reviews ({{$reviews->count()}})</li>
                         </ul>
                     </div>
@@ -140,7 +141,7 @@
                                         <span class="price-new">{{ number_format(price($product->id)[0]) }}৳</span>
                                     </div>
                                     <div class="product_btn">
-                                        <a href="{{ route('product_details',$product->slug) }}" class="buy_now ac_btn"> Buy Now </a>                             
+                                        <a href="{{ route('product_details',$product->slug) }}" class="buy_now ac_btn"> এখনই কিনুন </a>                             
                                     </div>
                                 </div>
                             </div>
@@ -156,4 +157,75 @@
 @push('js')
 <script src="{{ asset('js/product_details.js') }}"></script>
 <script src="{{ asset('js/image_zoom.js') }}"></script>
+<script>
+function ffSelectThumb(el) {
+    jQuery('.ff-pd-thumb').removeClass('active');
+    jQuery(el).addClass('active');
+}
+
+function ffSlideGallery(dir) {
+    var $slides = jQuery('.ff-pd-img-holder .product-img--main');
+    if ($slides.length <= 1) return;
+    var currentIdx = $slides.index($slides.filter('.active'));
+    if (currentIdx < 0) currentIdx = 0;
+    var nextIdx = (currentIdx + dir + $slides.length) % $slides.length;
+    product_image(nextIdx);
+    var $thumbs = jQuery('.ff-pd-thumb');
+    $thumbs.removeClass('active').eq(nextIdx).addClass('active');
+}
+
+function ffParseMoney(str) {
+    if (!str) return 0;
+    return parseFloat(String(str).replace(/[^0-9.]/g, '')) || 0;
+}
+
+function ffUpdateSubtotal() {
+    var unitPrice = ffParseMoney(jQuery('#sell_price').text());
+    var oldPrice = ffParseMoney(jQuery('#old_price').text());
+    var qty = parseInt(jQuery('#input-quantity').val(), 10) || 1;
+    var subtotal = Math.round(unitPrice * qty);
+    jQuery('#ff-subtotal-price').text('৳' + subtotal.toLocaleString());
+
+    if (oldPrice > unitPrice && unitPrice > 0) {
+        var save = Math.round((oldPrice - unitPrice) * qty);
+        jQuery('#ff-save-badge').text('Save ৳' + save.toLocaleString()).removeClass('d-none');
+    } else {
+        jQuery('#ff-save-badge').addClass('d-none');
+    }
+}
+
+jQuery(document).ready(function($) {
+    // Variant pill click -> sync hidden select and trigger AJAX price check
+    $(document).on('click', '.ff-variant-pill', function() {
+        var $btn = $(this);
+        var group = $btn.data('group');
+        var val = $btn.data('value');
+        $('.ff-variant-pill[data-group="' + group + '"]').removeClass('active');
+        $btn.addClass('active');
+        var $sel = $('select.varient[data-group="' + group + '"]');
+        $sel.val(val).trigger('change');
+    });
+
+    // Update subtotal when quantity buttons are clicked or price changes via AJAX
+    $(document).on('click', '.ff-qty-stepper .ctl', function() {
+        setTimeout(ffUpdateSubtotal, 30);
+    });
+
+    var priceTarget = document.getElementById('sell_price');
+    if (priceTarget && window.MutationObserver) {
+        new MutationObserver(ffUpdateSubtotal).observe(priceTarget, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Description / Reviews tab click
+    $('.pd-full .navs .nav li').on('click', function() {
+        var area = $(this).data('area');
+        $('.pd-full .navs .nav li').removeClass('active');
+        $(this).addClass('active');
+        var $target = $('#' + area);
+        if ($target.length) {
+            $('html, body').animate({ scrollTop: $target.offset().top - 110 }, 300);
+        }
+    });
+});
+</script>
 @endpush

@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Order Success Page (FalaqFood Green & White Theme)
+   ========================================================================== */
+.ff-success-section {
+  background: var(--ff-bg, #f8faf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.ff-success-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 500px;
+  padding: 36px 28px;
+  border-radius: 20px;
+  text-align: center;
+  border: 1px solid #dfe3e8;
+  border-top: 5px solid #159758;
+  box-shadow: 0 12px 30px rgba(21, 151, 88, 0.08);
+}
+
+.ff-success-icon {
+  width: 76px;
+  height: 76px;
+  background: rgba(21, 151, 88, 0.12);
+  color: #159758;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+
+.ff-success-icon i {
+  font-size: 40px;
+}
+
+.ff-success-card h1 {
+  color: #212b36;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 10px;
+}
+
+.ff-order-id-badge {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.ff-success-message {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  padding: 16px 18px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.ff-success-message p {
+  color: #4b5563;
+  font-size: 14.5px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.ff-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.ff-success-btn-primary {
+  flex: 1;
+  min-width: 170px;
+  height: 46px;
+  background: #159758;
+  color: #ffffff !important;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 8px 16px rgba(21, 151, 88, 0.22);
+  transition: all 0.2s ease;
+}
+
+.ff-success-btn-primary:hover {
+  background: #107340;
+  transform: translateY(-1px);
+}
+
+.ff-success-btn-outline {
+  flex: 1;
+  min-width: 150px;
+  height: 46px;
+  background: #ffffff;
+  color: #159758 !important;
+  border: 1px solid #159758;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.ff-success-btn-outline:hover {
+  background: #f0fdf4;
+}
+
+@media (max-width: 480px) {
+  .ff-success-card {
+    padding: 28px 18px;
+  }
+  .ff-success-card h1 {
+    font-size: 20px;
+  }
+}

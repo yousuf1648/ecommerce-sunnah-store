@@ -1,42 +1,57 @@
-@if (session('cart'))
 @php
     $total = 0;
 @endphp
-    <div class="drawer m-cart" id="m-cart">
-        <div class="title">
-            <p>YOUR CART</p>
-            <span class="mc-toggler loaded" title="item(s)"><i class="material-icons">close</i></span>
-        </div>
-        <div class="content mt-0">
+<div class="drawer m-cart" id="m-cart">
+    <div class="title">
+        <p>YOUR CART</p>
+        <span class="mc-toggler loaded" title="Close"><i class="material-icons">close</i></span>
+    </div>
+    <div class="content mt-0">
+        @if (session('cart') && count(session('cart')) > 0)
             @foreach (session('cart') as $code => $details)
-            @php
-                $total +=  variant($code)->sale_price * $details['quantity'];
-            @endphp
-                <div class="item">
-                    <div class="image"><img src="{{ Storage::disk('public')->url('product/cropped-'.variant($code)->Product->cover_photo) }}" alt="{{variant($code)->Product->title}}" width="47" height="47"></div>
-                    <div class="info">
-                        <div class="name">
-                            <a class="text-dark" href="{{ route('product_details',variant($code)->Product->slug) }}">{{variant($code)->title}}</a>
+                @php
+                    $variantItem = variant($code);
+                @endphp
+                @if ($variantItem && $variantItem->Product)
+                    @php
+                        $total += $variantItem->sale_price * $details['quantity'];
+                    @endphp
+                    <div class="item">
+                        <div class="image">
+                            <img src="{{ Storage::disk('public')->url('product/cropped-'.$variantItem->Product->cover_photo) }}" alt="{{ $variantItem->Product->title }}" width="52" height="52">
                         </div>
-                        <span class="amount">{{ number_format(variant($code)->sale_price) }}৳</span>
-                        <i class="material-icons">clear</i>
-                        <span>{{ $details['quantity'] }}</span>
-                        <span class="eq">=</span>
-                        <span class="total">{{ number_format($details['quantity']*variant($code)->sale_price) }}৳</span>
+                        <div class="info">
+                            <div class="name">
+                                <a href="{{ route('product_details', $variantItem->Product->slug) }}">{{ $variantItem->title }}</a>
+                            </div>
+                            <span class="amount">৳{{ number_format($variantItem->sale_price) }}</span>
+                            <i class="material-icons">clear</i>
+                            <span>{{ $details['quantity'] }}</span>
+                            <span class="eq">=</span>
+                            <span class="total">৳{{ number_format($details['quantity'] * $variantItem->sale_price) }}</span>
+                        </div>
+                        <a class="remove" href="{{ route('cart_remove', $code) }}" title="Remove"><i class="material-icons" aria-hidden="true">delete</i></a>
                     </div>
-                    <a class="remove text-dark" href="{{ route('cart_remove',$code) }}" title="Remove"><i class="material-icons" aria-hidden="true">delete</i></a>
-                </div>
+                @endif
             @endforeach
-        </div>
+        @else
+            <div class="text-center py-5">
+                <i class="material-icons" style="font-size:48px;color:var(--ff-text-muted);">shopping_basket</i>
+                <p class="mt-2 mb-3 text-muted">Your cart is currently empty.</p>
+                <a href="{{ route('product_type', 'all') }}" class="btn submit">Browse Shop</a>
+            </div>
+        @endif
+    </div>
+    @if (session('cart') && count(session('cart')) > 0)
         <div class="footer">
             <div class="total">
-                <div class="title">Total</div>
-                <div class="amount">{{ number_format($total) }}৳</div>
+                <div class="title" style="background:none;color:var(--ff-text);padding:0;">Total</div>
+                <div class="amount">৳{{ number_format($total) }}</div>
             </div>
             <div class="checkout-btn">
-                <a href="{{ route('cart') }}" style="margin-bottom: 1px;"><button class="btn submit" style="background: #000;">View cart</button></a>
-                <a href="{{ route('checkout') }}"><button class="btn submit">Checkout</button></a>
+                <a href="{{ route('cart') }}"><button type="button" class="btn btn-view-cart">View Cart</button></a>
+                <a href="{{ route('checkout') }}"><button type="button" class="btn">Checkout</button></a>
             </div>
         </div>
-    </div>
-@endif
+    @endif
+</div>

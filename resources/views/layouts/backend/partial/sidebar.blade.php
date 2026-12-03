@@ -169,7 +169,7 @@
                         Website
                         <div class="sb-sidenav-collapse-arrow"><i class="fa fa-angle-down"></i></div>
                     </a>
-                    <div class="collapse {{ Request::is('admin/slider*') ||Request::is('admin/website')||Request::is('admin/policy')||Request::is('admin/banner') ? 'in' : '' }}" id="website" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                    <div class="collapse {{ Request::is('admin/slider*') ||Request::is('admin/website')||Request::is('admin/policy')||Request::is('admin/banner')||Request::is('admin/video*') ? 'in' : '' }}" id="website" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                         <nav class="sb-sidenav-menu-nested nav">
                             <a class="nav-link {{ Request::is('admin/slider') ? 'active' : '' }}" href="{{ route('admin.slider.index') }}">
                                 <span>Slider</span>
@@ -177,6 +177,10 @@
 
                             <a class="nav-link {{ Request::is('admin/banner') ? 'active' : '' }}" href="{{ route('admin.banner.index') }}">
                                 <span>Banner</span>
+                            </a>
+
+                            <a class="nav-link {{ Request::is('admin/video*') ? 'active' : '' }}" href="{{ route('admin.video.index') }}">
+                                <span>Video Gallery</span>
                             </a>
 
                             <a class="nav-link {{ Request::is('admin/policy') ? 'active' : '' }}" href="{{ route('admin.policy.index') }}">

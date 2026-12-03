@@ -33,13 +33,7 @@
     <div class="container">
         <div class="row">
             <div id="content" class="col-md-12 product-listing">
-                <div class="top-bar ws-box">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <label class="page-heading">Search / {{$title}}</label>
-                        </div>
-                    </div>
-                </div>
+                @include('layouts.frontend.partial.sort_bar')
                 <div class="main-content p-items-wrap">
                     @include('layouts.frontend.partial.product')
                 </div>

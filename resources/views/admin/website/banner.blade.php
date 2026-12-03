@@ -11,7 +11,7 @@
 @section('content')
 <div class="bg-title">
     <div class="row">
-        <div class="col-lg-6 col-md-6 col-sm-6"> 
+        <div class="col-lg-6 col-md-6 col-sm-6">
             <h4 class="box-title">{{$title}}</h4>
         </div>
         <div class="col-lg-6 col-sm-6 col-md-6 text-right">
@@ -21,7 +21,7 @@
         <!-- Create Modal -->
         <div class="modal fade" id="create" role="dialog">
           <div class="modal-dialog">
-          
+
             <!--Add Modal content-->
             <div class="modal-content">
              <form action="{{ route('admin.banner.store') }}" method="POST" enctype="multipart/form-data" >
@@ -33,8 +33,8 @@
               </div>
               <div class="modal-body">
                 <div class="form-group">
-                    <label>Image (450x344px) </label>
-                    <div>                      
+                    <label>Image (Recommended: 600×280 px, Responsive)</label>
+                    <div>
                         <input type="file" required name="image" id="banner Image" value="">
                     </div>
                 </div>
@@ -75,11 +75,11 @@
               </div>
               <div class="modal-footer">
                     <button type="submit" class="btn btn-success btn-xs">SUBMIT</button>
-                                                                              
+
               </div>
             </form>
             </div>
-            
+
           </div>
         </div> {{-- model end --}}
     </div>
@@ -114,20 +114,20 @@
                                   <!-- Trigger the edit modal with a button -->
                                     <button type="button" class="btn btn-warning btn-xs" data-toggle="modal" data-target="#edit_{{$key}}"><i class="fa fa-pencil"></i></button>
 
-                                  {{-- <button class="btn btn-danger btn-xs" type="button" onclick="deleteData({{ $banner->id }})">
+                                  <button class="btn btn-danger btn-xs" type="button" onclick="deleteData({{ $banner->id }})">
                                       <i class="fa fa-trash"></i>
                                   </button>
                                   <form id="delete-form-{{ $banner->id }}" action="{{ route('admin.banner.destroy',$banner->id) }}" method="POST" style="display: none;">
                                       @csrf
                                       @method('DELETE')
-                                  </form> --}}
+                                  </form>
                               </td>
                           </tr>
 
             <!-- edit Modal -->
             <div class="modal fade" id="edit_{{$key}}" role="dialog">
               <div class="modal-dialog">
-              
+
                 <!--Edit Modal content-->
                 <div class="modal-content">
                  <form action="{{ route('admin.banner.update',$banner->id) }}" method="POST" enctype="multipart/form-data" >
@@ -147,7 +147,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Image (450x344px) </label>
+                        <label>Image (Recommended: 600×280 px, Responsive)</label>
                         <div>
                             <input type="file" name="image" id="banner Image" value="">
                         </div>
@@ -179,17 +179,17 @@
                             <select name="position" required class="form-control" id="">
                               <option value="">Select One</option>
                               <option @if ($banner->position == "Full")
-                                selected 
+                                selected
                               @endif value="Full">Full Width: 1200px</option>
                               <option @if ($banner->position == "Left")
-                                selected 
+                                selected
                               @endif value="Left">Left Width: 600px</option>
                               <option @if ($banner->position == "Right")
-                                selected 
+                                selected
                               @endif value="Right">Right Width: 600px</option>
 
                               <option @if ($banner->position == "Slider")
-                                selected 
+                                selected
                               @endif value="Slider">Slider Width: 250px</option>
                             </select>
                         </div>
@@ -198,11 +198,11 @@
                   </div>
                   <div class="modal-footer">
                         <button type="submit" class="btn btn-primary m-t-15 waves-effect">UPDATE</button>
-                                                                                  
+
                   </div>
                 </form>
                 </div>
-                
+
               </div>
             </div> {{-- model end --}}
 
@@ -213,7 +213,7 @@
     </div>
 </div>
 
-    
+
 @endsection
 
 @push('js')

@@ -11,8 +11,9 @@
    <meta name='copyright' content='websolutionbd24.com'>
    <meta name='author' content='yousuf1648|websolutionbd24.com'>
 @endsection
-@push('css')
 
+@push('css')
+    <link rel="stylesheet" href="{{ asset('assets/css/cart.css') }}?v={{ filemtime(public_path('assets/css/cart.css')) }}">
 @endpush
 
 @section('content')
@@ -26,105 +27,113 @@
         </ul>
     </div>
 </section>
-<section class="p-tb-15">
+
+<section class="ff-cart-page">
     <div class="container">
-        <div class="content p-15">
+        <div class="ff-cart-header">
+            <h1 class="ff-cart-title">Shopping Cart</h1>
+        </div>
+
+        @if(session('cart') && count(session('cart')) > 0)
             <form action="{{ route('cart_update') }}" method="post">
                 @csrf
-                <h1 class="title">Shopping Cart</h1>
-                <div class="table-responsive">
-                    <table class="table table-bordered cart-table bg-white">
-                        <thead>
-                            <tr>
-                                <td class="text-center rs-none">Image</td>
-                                <td class="text-left">Product Name</td>
-                                <td class="text-left">Quantity</td>
-                                <td class="text-right rs-none">Unit Price</td>
-                                <td class="text-right">Total</td>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @php
-                                $total = 0;
-                                $i = 1;
-                            @endphp
-                            @if(session('cart'))
-                            @foreach(session('cart') as $code => $details)
-                            @php
-                                $total += variant($code)->sale_price * $details['quantity'];
-                            @endphp
-                                <tr>
-                                    <input type="hidden" name="code[]" value="{{$code}}">
-
-                                    <td class="text-center rs-none">
-                                        <a href="{{ route('product_details',variant($code)->Product->slug) }}">
-                                            <img style="height: 50px;width: auto;"
-                                                src="{{ Storage::disk('public')->url('product/cropped-'.variant($code)->Product->cover_photo) }}"
-                                                alt='{{ variant($code)->Product->title }}'
-                                                title='{{ variant($code)->Product->title }}'
-                                                class="img-thumbnail"
-                                            />
-                                        </a>
-                                    </td>
-                                    <td class="text-left">
-                                        <a href="{{ route('product_details',variant($code)->Product->slug) }}">{{ variant($code)->Product->title }}</a>
-                                        <small>
-                                            <br>
-                                            {!!variant($code)->variant!!}
-                                        </small>
-                                    </td>
-                                    <td class="text-left">
-                                        <div class="input-group btn-block" style="max-width: 200px;">
-                                            <input name="quantity[]" type="number" value="{{ $details['quantity'] }}" min="1">
-                                            <span class="input-group-btn">
-                                                <a href="{{ route('cart_remove',$code) }}" class="wishlist-remove"><i class="material-icons">clear</i></a>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="text-right rs-none">{{ number_format(variant($code)->sale_price) }}৳</td>
-                                    <td class="text-right">{{ number_format(variant($code)->sale_price * $details['quantity']) }}৳</td>
-                                </tr>
-
-                            @endforeach
-                            @endif
-
-
-                        </tbody>
-                    </table>
-                </div>
                 <div class="row">
-                    <div class="col-sm-12">
-                        <table class="table table-bordered bg-white cart-total ws-box">
-                            <tbody>
-                                <tr>
-                                    <td class="text-right"><strong>Sub-Total:</strong></td>
-                                    <td class="text-right amount">{{ number_format($total) }}৳</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-right"><strong>Total:</strong></td>
-                                    <td class="text-right amount">{{ number_format($total) }}৳</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="col-lg-8 mb-4">
+                        <div class="ff-cart-card">
+                            <div class="table-responsive">
+                                <table class="table ff-cart-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center rs-none">Image</th>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th class="text-right rs-none">Unit Price</th>
+                                            <th class="text-right">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @php $total = 0; @endphp
+                                        @foreach(session('cart') as $code => $details)
+                                            @php
+                                                $v = variant($code);
+                                                if (!$v) continue;
+                                                $total += $v->sale_price * $details['quantity'];
+                                            @endphp
+                                            <tr>
+                                                <input type="hidden" name="code[]" value="{{ $code }}">
+                                                <td class="text-center rs-none">
+                                                    <a href="{{ route('product_details', $v->Product->slug) }}">
+                                                        <img src="{{ Storage::disk('public')->url('product/cropped-'.$v->Product->cover_photo) }}"
+                                                            alt="{{ $v->Product->title }}"
+                                                            class="ff-cart-thumb" />
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <a href="{{ route('product_details', $v->Product->slug) }}" class="ff-cart-prod-title">
+                                                        {{ $v->Product->title }}
+                                                    </a>
+                                                    <div class="ff-cart-variant">{!! $v->variant !!}</div>
+                                                </td>
+                                                <td>
+                                                    <div class="ff-cart-qty-wrap">
+                                                        <input name="quantity[]" type="number" class="ff-cart-qty-input" value="{{ $details['quantity'] }}" min="1">
+                                                        <a href="{{ route('cart_remove', $code) }}" class="ff-cart-remove-btn" title="Remove">
+                                                            <i class="material-icons">delete_outline</i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                                <td class="text-right rs-none">৳{{ number_format($v->sale_price) }}</td>
+                                                <td class="text-right font-weight-bold" style="color: #159758;">
+                                                    ৳{{ number_format($v->sale_price * $details['quantity']) }}
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="buttons">
-                    <div class="pull-right rs-none"><a href="{{ route('home') }}" class="btn btn-primary">Continue Shopping</a></div>
-                    <div class="pull-right">
-                        <button type="submit" class="btn btn-primary" style="margin-right: 2px;">Update</button>
-                        <a href="{{ route('checkout') }}" class="btn btn-primary checkout-btn">Confirm Order</a>
+                    <div class="col-lg-4">
+                        <div class="ff-cart-summary-card">
+                            <h3 class="ff-cart-summary-title">Order Summary</h3>
+                            <div class="ff-cart-summary-row">
+                                <span>Sub-Total</span>
+                                <strong>৳{{ number_format($total) }}</strong>
+                            </div>
+                            <div class="ff-cart-summary-row total">
+                                <span>Total</span>
+                                <span>৳{{ number_format($total) }}</span>
+                            </div>
+
+                            <div class="ff-cart-actions">
+                                <a href="{{ route('checkout') }}" class="ff-cart-btn-confirm">
+                                    <i class="material-icons" style="font-size: 18px;">check_circle</i>
+                                    <span>Confirm Order</span>
+                                </a>
+                                <button type="submit" class="ff-cart-btn-update">Update Cart</button>
+                                <a href="{{ route('home') }}" class="ff-cart-btn-continue">
+                                    <i class="material-icons" style="font-size: 18px;">arrow_back</i>
+                                    <span>Continue Shopping</span>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </form>
-
-        </div>
+        @else
+            <div class="ff-cart-card ff-cart-empty">
+                <i class="material-icons">shopping_basket</i>
+                <h4>আপনার কার্টটি বর্তমানে খালি</h4>
+                <p class="text-muted mb-4">নতুন পণ্য কার্টে যোগ করতে শপ ভিজিট করুন।</p>
+                <a href="{{ route('home') }}" class="ff-cart-btn-confirm" style="display: inline-flex; padding: 0 28px;">
+                    Continue Shopping
+                </a>
+            </div>
+        @endif
     </div>
 </section>
-
-
 @endsection
 
 @push('js')
-
 @endpush

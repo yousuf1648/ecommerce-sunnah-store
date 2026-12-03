@@ -33,7 +33,7 @@
               </div>
               <div class="modal-body">
                 <div class="form-group">
-                    <label>Image(1291x450px) </label>
+                    <label>Image (Recommended: 1200×560 px, Responsive)</label>
                     <div>                      
                         <input type="file" required name="image" id="Slider Image" value="">
                     </div>
@@ -119,7 +119,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Image(1291x450px) </label>
+                        <label>Image (Recommended: 1200×560 px, Responsive)</label>
                         <div>
                             <input type="file" name="image" id="Slider Image" value="">
                         </div>

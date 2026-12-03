@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Auth Pages: Login, Register, Forgot Password, Verify (FalaqFood Theme)
+   ========================================================================== */
+.ac-layout.before-login {
+  padding: 28px 15px 52px;
+  display: flex;
+  justify-content: center;
+}
+
+.ac-layout.before-login .panel {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 20px;
+  padding: 28px 26px;
+  box-shadow: 0 10px 28px rgba(21, 151, 88, 0.07);
+}
+
+.ac-layout.before-login .p-head {
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.ac-layout.before-login .p-head h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #212b36;
+  margin: 0;
+}
+
+.ac-layout.before-login .p-body {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.ac-layout.before-login .form-group {
+  position: relative;
+}
+
+.ac-layout.before-login .form-group label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.ac-layout.before-login .forgot-password {
+  float: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #159758;
+  margin-top: -24px;
+}
+
+.ac-layout.before-login .forgot-password:hover {
+  text-decoration: underline;
+}
+
+.ac-layout.before-login .form-control {
+  border-radius: 10px;
+  border: 1px solid #dfe3e8;
+  padding: 10px 14px;
+  font-size: 14px;
+  height: auto;
+  color: #212b36;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ac-layout.before-login .form-control:focus {
+  border-color: #159758;
+  box-shadow: 0 0 0 3px rgba(21, 151, 88, 0.12);
+}
+
+.ac-layout.before-login .btn.btn-primary {
+  width: 100%;
+  height: 46px;
+  border-radius: 999px;
+  border: none;
+  background: #159758;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 16px rgba(21, 151, 88, 0.22);
+  transition: all 0.2s ease;
+}
+
+.ac-layout.before-login .btn.btn-primary:hover {
+  background: #107340;
+  transform: translateY(-1px);
+}
+
+.ac-layout.before-login .no-account-text {
+  text-align: center;
+  position: relative;
+  margin: 20px 0 14px;
+  font-size: 13px;
+  color: #637381;
+}
+
+.ac-layout.before-login .no-account-text::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.ac-layout.before-login .no-account-text span {
+  position: relative;
+  background: #ffffff;
+  padding: 0 12px;
+}
+
+.ac-layout.before-login .btn.st-outline {
+  width: 100%;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid #159758;
+  background: #f0fdf4;
+  color: #15803d !important;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.ac-layout.before-login .btn.st-outline:hover {
+  background: #159758;
+  color: #ffffff !important;
+}
+
+.ac-layout.before-login .opt {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 6px;
+}
+
+@media (max-width: 575px) {
+  .ac-layout.before-login .panel {
+    padding: 22px 18px;
+  }
+}

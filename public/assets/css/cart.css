@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Shopping Cart Page (FalaqFood Green & White Theme)
+   ========================================================================== */
+.ff-cart-page {
+  background: var(--ff-bg, #f8faf8);
+  padding: 20px 0 44px;
+}
+
+.ff-cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ff-cart-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #212b36;
+  margin: 0;
+}
+
+.ff-cart-card {
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.ff-cart-table {
+  margin-bottom: 0;
+  border: none;
+}
+
+.ff-cart-table thead th,
+.ff-cart-table thead td {
+  border-top: none;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #637381;
+  padding: 12px 10px;
+  background: #f9fafb;
+}
+
+.ff-cart-table tbody td {
+  vertical-align: middle;
+  border-top: 1px solid #f0f2f5;
+  padding: 14px 10px;
+  font-size: 14px;
+  color: #212b36;
+}
+
+.ff-cart-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  object-fit: cover;
+  background: #fff;
+}
+
+.ff-cart-prod-title {
+  font-weight: 700;
+  color: #212b36;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.ff-cart-prod-title:hover {
+  color: #159758;
+}
+
+.ff-cart-variant {
+  font-size: 12.5px;
+  color: #637381;
+}
+
+.ff-cart-qty-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ff-cart-qty-input {
+  width: 68px;
+  height: 36px;
+  text-align: center;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #212b36;
+}
+
+.ff-cart-remove-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 72, 66, 0.1);
+  color: #ff4842;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.ff-cart-remove-btn:hover {
+  background: #ff4842;
+  color: #ffffff;
+}
+
+.ff-cart-remove-btn i {
+  font-size: 17px;
+}
+
+.ff-cart-summary-card {
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.ff-cart-summary-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #212b36;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.ff-cart-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 14.5px;
+  color: #4b5563;
+}
+
+.ff-cart-summary-row.total {
+  border-top: 1px solid #e5e7eb;
+  margin-top: 8px;
+  padding-top: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #159758;
+}
+
+.ff-cart-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ff-cart-btn-confirm {
+  height: 46px;
+  border-radius: 999px;
+  background: #159758;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 16px rgba(21, 151, 88, 0.22);
+  transition: all 0.2s ease;
+}
+
+.ff-cart-btn-confirm:hover {
+  background: #107340;
+  transform: translateY(-1px);
+}
+
+.ff-cart-btn-update {
+  height: 42px;
+  border-radius: 999px;
+  background: #ffc107;
+  color: #212b36;
+  border: none;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.ff-cart-btn-update:hover {
+  filter: brightness(1.04);
+}
+
+.ff-cart-btn-continue {
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid #dfe3e8;
+  background: #ffffff;
+  color: #212b36 !important;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ff-cart-btn-continue:hover {
+  border-color: #159758;
+  color: #159758 !important;
+}
+
+.ff-cart-empty {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.ff-cart-empty i {
+  font-size: 56px;
+  color: #919eab;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 767px) {
+  .ff-cart-card,
+  .ff-cart-summary-card {
+    padding: 14px;
+  }
+  .ff-cart-title {
+    font-size: 20px;
+  }
+}

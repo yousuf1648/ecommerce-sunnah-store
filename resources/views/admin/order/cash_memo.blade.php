@@ -3,154 +3,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{$title}}</title>
-  <link rel="stylesheet" href="{{ asset('backend/css/styles.min.css') }}"/>
-  <link rel="stylesheet" href="{{ asset('backend/css/bootstrap.min.css') }}">
+  <title>{{ $title }}</title>
+  <link rel="stylesheet" href="{{ asset('assets/css/invoice.css') }}?v={{ filemtime(public_path('assets/css/invoice.css')) }}">
 </head>
 <body onload="window.print();">
-  <div class="mb-4" id="printableArea">
-    <div class="white-box">
-      <div class="row">
-          <div class="col-md-12 text-center">
-            <img class="img-responsive" style="height: 60px;margin: 0 auto;" src="{{ Storage::disk('public')->url('logo/'.website()->logo) }}">
-            <h3>Invoice</h3>
-          </div>
 
-          <div class="col-md-6">
-            <strong>Order No : {{$order->order_code}}</strong>
-          </div>
+  <div class="ff-invoice-toolbar">
+    <button type="button" class="ff-invoice-print-btn" onclick="window.print();">Print Invoice</button>
+  </div>
 
-          <div class="col-md-6 text-right">
-              Date : {{ $order->created_at->format('d/m/Y') }}<br>
-          </div>
-      </div>
-      <hr style="margin: 0.5rem auto 2.2rem;">
-
-      <div class="row">
-        <div class="col-md-12">
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                  Customer Information
-                </div><!-- End .card-header -->
-
-                <div class="panel-body">
-                    <p>
-                      <strong>Name : </strong> {{$order->name}}<br>
-                      <strong>Phone : </strong> {{$order->phone}}<br>
-                      <strong>Address : </strong> {{$order->address}}
-                    </p>
-                </div><!-- End .card-body -->
-            </div><!-- End .card -->
-        </div><!-- End .col-md-6 -->
-    </div><!-- End .row -->
-
-
-      <div class="well" style="min-height: auto;">
-          <p>
-              <strong>Payment method :</strong> {{$order->payment_method}} <br>
-              <strong>Payment status :</strong> {{$order->status}}
-          </p>
+  <div class="ff-invoice-sheet" id="printableArea">
+    <div class="ff-inv-header">
+      <div class="ff-inv-brand">
+        @if (isset(website()->logo) && website()->logo)
+          <img src="{{ Storage::disk('public')->url('logo/'.website()->logo) }}" alt="{{ website()->title ?? config('app.name') }}">
+        @endif
+        <h2 class="ff-inv-brand-name">{{ website()->title ?? config('app.name') }}</h2>
       </div>
 
-      <div class="table-responsive">
-          <table class="table table-bordered" style="font-size: 14px; background-color: #fff;">
-              <thead>
-                  <tr>
-                      <th width="10%">Photo</th>
-                      <th width="50%">Product Name</th>
-                      <th width="10%">Price</th>
-                      <th width="7%">Qty</th>
-                      <th width="10%">Subtotal</th>
-                  </tr>
-              </thead>
-              <tbody>
-                  @foreach(order_products($order->edit_code) as $key=>$orderproduct)
+      <div class="ff-inv-meta">
+        <span class="ff-inv-badge">Invoice</span>
+        <div><strong>Order No:</strong> #{{ $order->order_code }}</div>
+        <div><strong>Date:</strong> {{ $order->created_at->format('d M Y, h:i A') }}</div>
+        <div><strong>Status:</strong> {{ $order->order_status }}</div>
+      </div>
+    </div>
 
-                    <tr>
-                      <td><img src="{{ Storage::disk('public')->url('product/cropped-'.$orderproduct->Product->cover_photo) }}" style="height: 75px;width: auto;"></td>
-                      <td>
-                            <strong>{{ $orderproduct->Product->title }}</strong><br />
-                            <small>ID # {{$orderproduct->Product->product_code}}</small>
+    <div class="ff-inv-info-grid">
+      <div class="ff-inv-box">
+        <h4>Customer Information</h4>
+        <p><strong>Name:</strong> {{ $order->name }}</p>
+        <p><strong>Phone:</strong> {{ $order->phone }}</p>
+        <p><strong>Address:</strong> {{ $order->address }}</p>
+      </div>
 
-                            <br>
-                            <small>
-                                {!! $orderproduct->variant !!}
-                            </small>
-                      </td>
-                      <td><strong>{{ number_format($orderproduct->sell_price) }}</strong><sup>৳</sup></td>
-                      <td><strong>{{ number_format($orderproduct->quantity) }}</strong></td>
-                      <td><strong>{{ number_format($orderproduct->sub_total) }}</strong><sup>৳</sup></td>
-                    </tr>
-                  @endforeach
-
-                  <tr>
-                      <td colspan="4" style="text-align: right;">Subtotal</td>
-                      <td><strong>{{ number_format($order->subtotal) }}</strong><sup>৳</sup></td>
-                  </tr>
-                  <tr>
-                      <td colspan="4" style="text-align: right;">Shipping Charge</td>
-                      <td><strong>{{ number_format($order->shipping_charge) }}</strong><sup>৳</sup></td>
-                  </tr>
-
-                @if ($order->discount>0)
-                  <tr>
-                      <td colspan="4" style="text-align: right;">Discount on ({{ $order->coupon }})</td>
-                      <td><strong>{{ number_format($order->discount) }}</strong><sup>৳</sup></td>
-                  </tr>
-                @endif
-                  <tr>
-                      <td colspan="4" style="text-align: right;"><strong>Grand Total</strong></td>
-                      <td><strong>{{ number_format($order->total) }}</strong><sup>৳</sup></td>
-                  </tr>
-
-                  <tr>
-                      <td colspan="4" style="text-align: right;">Advance Paid</td>
-                      <td>{{ number_format($order->advance) }}<sup>৳</sup></td>
-                  </tr>
-
-                  @if ($order->advance>0)
-                      <tr>
-                          <td colspan="4" style="text-align: right;">{{ $order->advance_method }}</td>
-                          <td>{{ $order->ac_no }}<sup></sup></td>
-                      </tr>
-
-                      <tr>
-                          <td colspan="4" style="text-align: right;">Transaction ID</td>
-                          <td>{{ $order->adv_trans_id }}</td>
-                      </tr>
-                  @endif
-
-                  <tr>
-                      <td colspan="4" style="text-align: right;"><strong>Due Amount</strong></td>
-                      <td><strong>{{ number_format($order->total-$order->advance) }}</strong><sup>৳</sup></td>
-                  </tr>
-              </tbody>
-          </table>
-
-          @if ($order->comments)
-          <p><strong>Comments: </strong> {{$order->comments}}</p>
+      <div class="ff-inv-box">
+        <h4>Payment Details</h4>
+        <p><strong>Payment Method:</strong> {{ $order->payment_method }}</p>
+        <p><strong>Payment Status:</strong> {{ $order->status }}</p>
+        @if ($order->advance > 0)
+          <p><strong>{{ $order->advance_method }}:</strong> {{ $order->ac_no }}</p>
+          <p><strong>Transaction ID:</strong> {{ $order->adv_trans_id }}</p>
         @endif
       </div>
+    </div>
 
-      <div class="row">
-        <div class="col-md-6">
-          <address>
-            <strong>Phone</strong> : {!!website()->phone!!}<br>
-            <strong>Email</strong> : {{website()->email}}<br>
-            <strong>Address</strong> : {{website()->address}}
+    <table class="ff-inv-table">
+      <thead>
+        <tr>
+          <th width="10%">Photo</th>
+          <th width="46%">Product Name</th>
+          <th width="14%" class="text-right">Price</th>
+          <th width="10%" class="text-right">Qty</th>
+          <th width="20%" class="text-right">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach(order_products($order->edit_code) as $orderproduct)
+          <tr>
+            <td>
+              <img src="{{ Storage::disk('public')->url('product/cropped-'.$orderproduct->Product->cover_photo) }}" class="ff-inv-thumb" alt="{{ $orderproduct->Product->title }}">
+            </td>
+            <td>
+              <strong>{{ $orderproduct->Product->title }}</strong><br>
+              <small style="color:#6b7280;">ID #{{ $orderproduct->Product->product_code }}</small>
+              @if ($orderproduct->variant)
+                <br><small style="color:#6b7280;">{!! $orderproduct->variant !!}</small>
+              @endif
+            </td>
+            <td class="text-right">৳{{ number_format($orderproduct->sell_price) }}</td>
+            <td class="text-right">{{ number_format($orderproduct->quantity) }}</td>
+            <td class="text-right"><strong>৳{{ number_format($orderproduct->sub_total) }}</strong></td>
+          </tr>
+        @endforeach
 
-          </address>
-        </div>
-        <div class="col-md-6 text-right">
-          <br><br>
-          <strong>Signature :</strong> ..................................................................................................
-        </div>
+        <tr>
+          <td colspan="4" class="text-right">Subtotal</td>
+          <td class="text-right"><strong>৳{{ number_format($order->subtotal) }}</strong></td>
+        </tr>
+        <tr>
+          <td colspan="4" class="text-right">Shipping Charge</td>
+          <td class="text-right"><strong>৳{{ number_format($order->shipping_charge) }}</strong></td>
+        </tr>
+
+        @if ($order->discount > 0)
+          <tr>
+            <td colspan="4" class="text-right" style="color:#15803d;">Discount ({{ $order->coupon }})</td>
+            <td class="text-right" style="color:#15803d;"><strong>-৳{{ number_format($order->discount) }}</strong></td>
+          </tr>
+        @endif
+
+        <tr class="ff-inv-total-row">
+          <td colspan="4" class="text-right">Grand Total</td>
+          <td class="text-right">৳{{ number_format($order->total) }}</td>
+        </tr>
+        <tr>
+          <td colspan="4" class="text-right">Advance Paid</td>
+          <td class="text-right">৳{{ number_format($order->advance) }}</td>
+        </tr>
+        <tr class="ff-inv-due-row">
+          <td colspan="4" class="text-right">Due Amount</td>
+          <td class="text-right">৳{{ number_format($order->total - $order->advance) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    @if ($order->comments)
+      <div class="ff-inv-comments">
+        <strong>Comments:</strong> {{ $order->comments }}
+      </div>
+    @endif
+
+    <div class="ff-inv-footer">
+      <div>
+        <div><strong>Phone:</strong> {!! website()->phone !!}</div>
+        <div><strong>Email:</strong> {{ website()->email }}</div>
+        <div><strong>Address:</strong> {{ website()->address }}</div>
+      </div>
+
+      <div class="ff-inv-sign">
+        <div class="ff-inv-sign-line">Authorized Signature</div>
       </div>
     </div>
   </div>
 
-
-  <script src="{{ asset('backend/js/jquery.min.js') }}"></script>
-  <script src="{{ asset('backend/js/bootstrap.min.js') }}"></script>
 </body>
 </html>
