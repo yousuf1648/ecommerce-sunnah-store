@@ -22,6 +22,10 @@ Route::get('/video-gallery','HomeController@video_gallery')->name('video_gallery
 Route::get('/category/{slug}','PageController@category')->name('category');
 Route::get('/product/{slug}','PageController@product_details')->name('product_details');
 
+// product landing pages
+Route::get('/lp/{slug}','LandingController@show')->name('landing.show');
+Route::post('/lp/{slug}/order','LandingController@order')->name('landing.order');
+
 Route::get('/filter','FilterController@filter')->name('filter');
 Route::get('/brands','FilterController@all_brand')->name('all_brand');
 Route::get('/brand/{slug}','FilterController@brand')->name('brand');
@@ -91,6 +95,13 @@ Route::group(['as'=>'admin.','prefix'=>'admin','namespace'=>'Admin','middleware'
     Route::get('/product-pricing/{id}','ProductController@product_pricing')->name('product_pricing');
     Route::post('/product-pricing-post','ProductController@product_pricing_post')->name('product_pricing_post');
     Route::get('/product-search','ProductController@product_search')->name('product_search');
+    // product landing pages
+    Route::get('/landing-pages','LandingPageController@index')->name('landing.index');
+    Route::get('/product/{product}/landing','LandingPageController@edit')->name('landing.edit');
+    Route::post('/product/{product}/landing','LandingPageController@save')->name('landing.save');
+    Route::delete('/landing-image/{id}','LandingPageController@destroyImage')->name('landing.image_destroy');
+    Route::delete('/landing-pages/{id}','LandingPageController@destroy')->name('landing.destroy');
+
     Route::post('editor-image-upload', 'ProductController@uploadImage')->name('editor_image_upload');
     Route::post('editor-image-delete', 'ProductController@deleteImage')->name('editor_delete_image');
 

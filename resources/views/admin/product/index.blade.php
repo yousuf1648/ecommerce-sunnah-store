@@ -43,7 +43,7 @@
                     <th width="5%">Status</th>
                     <th width="14%">Upload By</th>
                     <th width="8%">Create</th>
-                    <th class="text-center" width="6%">Action</th>
+                    <th class="text-center" width="9%">Action</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -68,6 +68,9 @@
                             <td class="text-center">
                                 <a href="{{ route('admin.product.edit',$product->id) }}" class=" waves-effect btn btn-warning btn-xs">
                                     <i class="fa fa-pencil"></i>
+                                </a>
+                                <a href="{{ route('admin.landing.edit',$product->id) }}" class="waves-effect btn btn-info btn-xs" title="Landing page">
+                                    <i class="fa fa-rocket"></i>
                                 </a>
                             </td>
                         </tr>

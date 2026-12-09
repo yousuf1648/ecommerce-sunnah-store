@@ -59,13 +59,16 @@
                         Products
                         <div class="sb-sidenav-collapse-arrow"><i class="fa fa-angle-down"></i></div>
                     </a>
-                    <div class="collapse {{ Request::is('admin/product*') ? 'in' : '' }}" id="product" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
+                    <div class="collapse {{ Request::is('admin/product*')||Request::is('admin/landing*') ? 'in' : '' }}" id="product" aria-labelledby="headingOne" data-parent="#sidenavAccordion">
                         <nav class="sb-sidenav-menu-nested nav">
                             <a class="nav-link {{ Request::is('admin/product/create') ? 'active' : '' }}" href="{{ route('admin.product.create') }}">
                                 <span>Product Posting</span>
                             </a>
                             <a class="nav-link {{ Request::is('admin/product')||Request::is('admin/product-search*')||Request::is('admin/product-pricing*') ? 'active' : '' }}" href="{{ route('admin.product.index') }}">
                                 <span>Product List</span>
+                            </a>
+                            <a class="nav-link {{ Request::is('admin/landing*') ? 'active' : '' }}" href="{{ route('admin.landing.index') }}">
+                                <span>Landing Pages</span>
                             </a>
                         </nav>
                     </div>
