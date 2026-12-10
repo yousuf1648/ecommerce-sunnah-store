@@ -174,6 +174,7 @@
                                 <form action="{{ route('admin.order_status_change') }}" method="POST">
                                     @csrf
                                     <input type="hidden" name="order_id" value="{{$order->id}}">
+                                    <input type="hidden" name="redirect_to" value="{{ url()->full() }}">
                                     <select name="order_status" onchange="this.form.submit()">
                                         @foreach (App\Services\OrderStatus::ALL as $s)
                                             <option value="{{ $s }}" @if ($order->order_status == $s) selected @endif>{{ $s }}</option>

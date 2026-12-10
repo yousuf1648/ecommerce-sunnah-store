@@ -185,7 +185,13 @@ class OrderController extends Controller
         OrderStatus::change($order, $request->order_status);
 
         Toastr::success('Order Successfully ' . $request->order_status . ' !', 'Success');
-        return redirect()->back();
+
+        // Return to the page the change was made from; Referer can be missing, so prefer the form's own URL.
+        $to = (string) $request->input('redirect_to');
+        if ($to !== '' && strpos($to, url('/')) === 0) {
+            return redirect()->to($to);
+        }
+        return redirect()->back(302, [], route('admin.all_order'));
     }
 
     public function order_update(Request $request)

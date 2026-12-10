@@ -23,6 +23,7 @@
                     @csrf
                         <input type="hidden" name="order_id" 
                         value="{{$order->id}}">
+                        <input type="hidden" name="redirect_to" value="{{ url()->full() }}">
 
                         <div class="form-group row">
                             <label for="" class="col-xs-5 col-form-label">Status :</label>
