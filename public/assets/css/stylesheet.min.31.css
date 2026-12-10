@@ -5871,8 +5871,7 @@ h1.product-name {
     color: var(--s-primary)
 }
 
-.account-account .ac-navbar,
-.affiliate-account .ac-navbar {
+.account-account .ac-navbar {
     display: none
 }
 

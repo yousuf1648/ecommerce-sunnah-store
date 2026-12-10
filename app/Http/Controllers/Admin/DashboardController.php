@@ -17,21 +17,53 @@ class DashboardController extends Controller
 {
     public function dashboard()
     {
-        
-        $product = Product::latest()->count();
-        $order_pending =Order::where('order_status','Pending')->count();
-        $order_Confirmed =Order::where('order_status','Confirmed')->count();
-        $order_Processing =Order::where('order_status','Processing')->count();
-        $order_Delivered =Order::where('order_status','Delivered')->count();
-        $order_Successed =Order::where('order_status','Successed')->count();
-        $order_Canceled =Order::where('order_status','Canceled')->count();
-        $allorder =Order::count();
+        $notSale = ['Canceled', 'Refund', 'Return'];
+        $sale = function ($from, $to = null) use ($notSale) {
+            $q = Order::where('created_at', '>=', $from)->whereNotIn('order_status', $notSale);
+            if ($to) {
+                $q->where('created_at', '<=', $to);
+            }
+            return $q->selectRaw('COUNT(*) as c, COALESCE(SUM(total),0) as t')->first();
+        };
 
+        $now = Carbon::now();
+        $todaySale = $sale($now->copy()->startOfDay());
+        $yesterdaySale = $sale($now->copy()->subDay()->startOfDay(), $now->copy()->subDay());
+        $monthSale = $sale($now->copy()->startOfMonth());
+        // last month up to the same day/time, for a fair comparison
+        $lastMonthSale = $sale($now->copy()->subMonthNoOverflow()->startOfMonth(), $now->copy()->subMonthNoOverflow());
+
+        $statusCounts = Order::selectRaw('order_status, COUNT(*) as c')->groupBy('order_status')->pluck('c', 'order_status');
+        $allorder = $statusCounts->sum();
+        $riskyPending = Order::whereIn('order_status', ['Pending', 'Confirmed'])->where('risk_score', '>=', 50)->count();
+
+        // last 7 days
+        $daily = Order::where('created_at', '>=', $now->copy()->subDays(6)->startOfDay())
+            ->whereNotIn('order_status', $notSale)
+            ->selectRaw('DATE(created_at) as d, COUNT(*) as c, COALESCE(SUM(total),0) as t')
+            ->groupBy('d')->get()->keyBy('d');
+        $week = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $day = $now->copy()->subDays($i);
+            $row = $daily->get($day->toDateString());
+            $week[] = ['label' => $day->format('D'), 'date' => $day->format('d M'), 'total' => $row ? (float) $row->t : 0, 'count' => $row ? (int) $row->c : 0];
+        }
+        $weekMax = max(array_column($week, 'total'));
+        $weekTotal = array_sum(array_column($week, 'total'));
+
+        $recentOrders = Order::latest()->limit(8)->get();
+        $lowStock = Product::whereNotNull('stock')->where('stock', '<=', 5)->orderBy('stock')->limit(6)->get(['id', 'title', 'stock']);
+
+        $product = Product::count();
+        $activeProducts = Product::where('status', 'Active')->count();
         $messeges = Contact_us::count();
-        $users = User::where('role_id','!=',1)->count();
+        $users = User::where('role_id', 2)->count();
+        $landingPages = \App\LandingPage::where('status', 'Active')->count();
 
-        return view('admin.dashboard',compact('product','order_pending','order_Confirmed','order_Processing','order_Delivered','order_Successed','order_Canceled','allorder','messeges','users'));
-    	
+        return view('admin.dashboard', compact(
+            'todaySale', 'yesterdaySale', 'monthSale', 'lastMonthSale', 'statusCounts', 'allorder', 'riskyPending',
+            'week', 'weekMax', 'weekTotal', 'recentOrders', 'lowStock', 'product', 'activeProducts', 'messeges', 'users', 'landingPages'
+        ));
     }
 
     public function member()

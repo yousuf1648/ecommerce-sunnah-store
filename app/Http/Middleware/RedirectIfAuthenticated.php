@@ -22,9 +22,7 @@ class RedirectIfAuthenticated
         }elseif (Auth::guard($guard)->check() && Auth::user()->role->id == 2) {
             return redirect()->route('user.dashboard');
         }elseif (Auth::guard($guard)->check() && Auth::user()->role->id == 3) {
-            return redirect()->route('editor.dashboard');
-        }elseif (Auth::guard($guard)->check() && Auth::user()->role->id == 4) {
-            return redirect()->route('affiliate.dashboard');
+            return redirect()->route('admin.dashboard');
         }else {
             return $next($request);
         }

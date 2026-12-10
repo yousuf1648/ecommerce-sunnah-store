@@ -11,7 +11,7 @@
     }
     $siteTitle = isset($site->title) ? $site->title : config('app.name', 'Sunnah Store');
     $cleanPhone = isset($site->phone) ? preg_replace('/[^0-9]/', '', $site->phone) : '';
-    $waPhone = $cleanPhone ? (substr($cleanPhone, 0, 2) === '88' ? $cleanPhone : '88' . $cleanPhone) : '';
+    $waPhone = whatsapp_number();
 @endphp
 
 <header id="header">
@@ -76,7 +76,7 @@
                         <span class="ff-cart-count-pill">{{ $cartCount }}</span>
                     </a>
 
-                    <a href="{{ Auth::check() ? route('user.my_order') : route('login') }}" class="ff-action-btn" title="Track Order">
+                    <a href="{{ route('track_order') }}" class="ff-action-btn" title="Track Order">
                         <i class="material-icons">local_shipping</i>
                         <span>Track Order</span>
                     </a>
@@ -160,7 +160,7 @@
             <i class="material-icons">local_offer</i>
             <span>Offers</span>
         </a>
-        <a href="{{ Auth::check() ? route('user.my_order') : route('login') }}">
+        <a href="{{ route('track_order') }}" class="{{ Request::is('track-order') ? 'active' : '' }}">
             <i class="material-icons">local_shipping</i>
             <span>Track</span>
         </a>

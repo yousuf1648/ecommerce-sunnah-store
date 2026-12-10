@@ -25,12 +25,8 @@
         <div class="p-head"><h2 class="text-center">Verify your number</h2></div>
         <div class="p-body text-center">
             <p class="text-muted mb-1">Enter your 5 digit verification code</p>
-            <h5 class="mb-1 font-weight-bold">{{ session()->get('phone') }}</h5>
-            @if (session()->get('rcode') == 'afm')
-                <p class="mb-3"><a class="font-weight-bold" href="{{ route('affiliate') }}">Change Number</a></p>
-            @else
-                <p class="mb-3"><a class="font-weight-bold" href="{{ route('register') }}">Change Number</a></p>
-            @endif
+            <h5 class="mb-1 font-weight-bold">{{ $phone }}</h5>
+            <p class="mb-3"><a class="font-weight-bold" href="{{ route('register') }}">Change Number</a></p>
 
             @if (Session::has('error'))
                 <div class="alert alert-danger mt-2" role="alert">
@@ -47,13 +43,15 @@
             <form method="post" action="{{ route('confirm_post') }}">
                 @csrf
                 <div class="my-3">
-                    <input required type="text" name="code" maxlength="5" placeholder="xxxxx" class="form-control opt text-center" />
+                    <input required type="text" name="code" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" autocomplete="one-time-code" placeholder="xxxxx" class="form-control opt text-center" />
                 </div>
-                <p><small class="text-muted">Your 5-digit code begins with {{ substr(session()->get('otp'), 0, 1) }}.</small></p>
-                <p class="mt-3 mb-3">
-                    <a href="{{ route('resend') }}" onclick="return confirm('Are you sure?')" class="font-weight-bold">Resend Code</a>
-                </p>
+                <p><small class="text-muted">The code is valid for 5 minutes.</small></p>
                 <button type="submit" class="btn btn-primary btn-block">Continue</button>
+            </form>
+
+            <form method="post" action="{{ route('resend') }}" class="mt-3 mb-3" onsubmit="return confirm('Are you sure?')">
+                @csrf
+                <button type="submit" class="btn btn-link font-weight-bold p-0">Resend Code</button>
             </form>
         </div>
     </div>

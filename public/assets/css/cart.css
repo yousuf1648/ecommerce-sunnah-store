@@ -236,3 +236,39 @@
     font-size: 20px;
   }
 }
+
+/* qty stepper (AJAX) */
+.ff-cart-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.ff-cart-stepper .ff-cart-qty-input {
+  width: 46px;
+  border: 0;
+  border-radius: 0;
+  -moz-appearance: textfield;
+}
+.ff-cart-stepper .ff-cart-qty-input::-webkit-outer-spin-button,
+.ff-cart-stepper .ff-cart-qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ff-cart-step {
+  width: 32px;
+  height: 36px;
+  border: 0;
+  background: #f4f6f8;
+  color: #212b36;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.ff-cart-step:hover { background: #e3f6ec; color: #159758; }
+.ff-cart-step:disabled { opacity: 0.4; cursor: not-allowed; background: #f4f6f8; color: #212b36; }
+.ff-cart-step i { font-size: 18px; }

@@ -28,6 +28,11 @@ class LandingPage extends Model
         return $this->images()->where('type', 'review');
     }
 
+    public function orders()
+    {
+        return $this->hasMany('App\Order', 'landing_page_id');
+    }
+
     public function packages()
     {
         return $this->hasMany('App\LandingPagePackage')->orderBy('serial')->orderBy('id');

@@ -5,7 +5,6 @@ namespace App\Http;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\UserMiddleware;
 use App\Http\Middleware\EditorMiddleware;
-use App\Http\Middleware\AffiliateMiddleware;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 
 class Kernel extends HttpKernel
@@ -67,7 +66,6 @@ class Kernel extends HttpKernel
         'admin' => AdminMiddleware::class,
         'user' => UserMiddleware::class,
         'editor' => EditorMiddleware::class,
-        'affiliate' => AffiliateMiddleware::class,
     ];
 
     /**

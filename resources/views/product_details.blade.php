@@ -216,6 +216,49 @@ jQuery(document).ready(function($) {
         new MutationObserver(ffUpdateSubtotal).observe(priceTarget, { childList: true, characterData: true, subtree: true });
     }
 
+    // Add to cart via AJAX (Buy Now still submits normally and goes to checkout)
+    $(document).on('click', '.dtails_cart', function(e) {
+        e.preventDefault();
+        var $btn = $(this);
+        if ($btn.data('busy')) return;
+
+        var $form = $btn.closest('form');
+        var $label = $btn.find('span');
+        var original = $label.text();
+        var data = $form.serializeArray();
+        data.push({ name: 'submit', value: 'add_to_cart' });
+
+        $btn.data('busy', true).css('opacity', '.7');
+        $label.text('যোগ হচ্ছে...');
+        $('#message').empty();
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: 'POST',
+            data: $.param(data),
+            dataType: 'json',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        }).done(function(res) {
+            $('.ff-cart-count-pill').text(res.count);
+            $('#cart .label').text(res.count + ' Items');
+            $('#cart .counter').text('৳' + res.total);
+
+            var wasOpen = $('#m-cart').hasClass('open');
+            $('#m-cart').replaceWith(res.mini_cart);
+            if (wasOpen) $('#m-cart').addClass('open');
+
+            $label.text('কার্টে যোগ হয়েছে ✓');
+            setTimeout(function() { $label.text(original); }, 1800);
+            if (window.ffToast) window.ffToast('success', res.message);
+        }).fail(function(xhr) {
+            var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'কার্টে যোগ করা যায়নি, আবার চেষ্টা করুন।';
+            if (window.ffToast) window.ffToast('error', msg);
+            $label.text(original);
+        }).always(function() {
+            $btn.data('busy', false).css('opacity', '');
+        });
+    });
+
     // Description / Reviews tab click
     $('.pd-full .navs .nav li').on('click', function() {
         var area = $(this).data('area');

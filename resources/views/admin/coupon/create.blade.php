@@ -54,33 +54,6 @@
              </select>
          </div>
 
-        {{-- <div class="form-group">
-          <div>
-            <label for="name">Affiliate Member (Optional)</label>
-          </div>
-          <div>
-              <select name="user_id" class="form-control select2" id="">
-                <option value="">-- Select Member --</option>
-                @foreach ($users as $user)
-                  <option value="{{$user->id}}">{{$user->name}} / {{$user->phone}}</option>
-                @endforeach
-              </select>
-          </div>
-        </div>
-
-         <div class="form-group">
-             <label for="name">Affiliate Discount (Optional)</label>
-             <input type="number" class="form-control" name="affiliate_discount" value=""  placeholder="Discount">
-         </div>
-
-         <div class="form-group">
-             <label for="name">Discount Type (Optional)</label>
-             <select name="aff_dis_type" class="form-control">
-              <option value="">-- Select One --</option>
-               <option value="tk">Tk</option>
-               <option value="percent">% Percent</option>
-             </select>
-         </div> --}}
 
          <div class="form-group">
            <label>Status <i class="text-danger">*</i></label>

@@ -28,6 +28,13 @@ class User extends Authenticatable
         'password', 'remember_token',
     ];
 
+    /** Permission keys a staff user may use (see staff_permissions()). */
+    public function permissionList()
+    {
+        $list = json_decode((string) $this->permissions, true);
+        return is_array($list) ? $list : [];
+    }
+
     public function role()
     {
         return $this->belongsTo('App\Role');

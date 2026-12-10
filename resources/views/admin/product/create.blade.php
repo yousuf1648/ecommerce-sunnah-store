@@ -180,6 +180,14 @@
                 </div>
               </div>
 
+              <div class="form-group row">
+                <label class="col-xs-3">Stock quantity</label>
+                <div class="col-xs-9">
+                    <input type="number" min="0" name="stock" class="form-control" value="{{ old('stock', '') }}" placeholder="খালি রাখলে স্টক গণনা হবে না">
+                    <small class="text-muted">সংখ্যা দিলে প্রতিটি অর্ডারে স্টক কমবে, বাতিল/ফেরত হলে আবার যোগ হবে; ০ হলে নিজে থেকে "Out of stock" হবে।</small>
+                </div>
+              </div>
+
 
               {{-- <div class="form-group row">
                 <label class="col-xs-3">Status <i class="text-danger">*</i></label>

@@ -13,6 +13,8 @@ use Session;
 use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Services\FraudGuard;
+use App\Services\Stock;
 
 class CheckoutURLController extends Controller
 {
@@ -92,17 +94,58 @@ class CheckoutURLController extends Controller
     {
         // return $request;
         $this->validate($request,[
-            'payment_method' => 'required',
-            'shipping' => 'required',
-            'name' => 'required',
-            'phone' => 'required',
-            'address' => 'required',
+            'payment_method' => 'required|in:Cash,Online',
+            'shipping' => 'required|in:inside,beside,outside',
+            'name' => 'required|max:100',
+            'phone' => ['required', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'address' => 'required|max:500',
             'adv_trans_id' => 'nullable|unique:orders',
+        ], [
+            'phone.regex' => 'সঠিক মোবাইল নম্বর দিন (যেমন 01XXXXXXXXX)।',
         ]);
+        $phone = normalize_phone($request->phone);
 
-        if (!session('cart')) {
+        // drop cart lines whose product/variant no longer exists
+        $cart = array_filter((array) session('cart'), function ($details, $code) {
+            return variant($code) !== null;
+        }, ARRAY_FILTER_USE_BOTH);
+        session()->put('cart', $cart);
+
+        if (!$cart) {
             Toastr::error('Please select a product first.','Error');
             return redirect()->route('home');
+        }
+
+        // an advance is due for online payment, or when a product needs one on cash on delivery
+        if ($request->payment_method == 'Online' || shipping_charge()[3] > 0) {
+            $this->validate($request, [
+                'advance_method' => 'required|in:'.implode(',', array_keys(payment_accounts())),
+                'ac_no' => 'required',
+                'adv_trans_id' => 'required|unique:orders',
+            ], [
+                'advance_method.required' => 'কোন মাধ্যমে টাকা পাঠিয়েছেন সেটি সিলেক্ট করুন।',
+                'advance_method.in' => 'সঠিক পেমেন্ট মাধ্যম সিলেক্ট করুন।',
+                'ac_no.required' => 'যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।',
+                'adv_trans_id.required' => 'Transaction ID লিখুন।',
+                'adv_trans_id.unique' => 'এই Transaction ID দিয়ে আগেই অর্ডার করা হয়েছে।',
+            ]);
+        }
+
+        // stock and fake-order checks before anything is saved
+        $wanted = [];
+        foreach ($cart as $code => $details) {
+            $pid = variant($code)->product_id;
+            $wanted[$pid] = (isset($wanted[$pid]) ? $wanted[$pid] : 0) + (int) $details['quantity'];
+        }
+        if ($error = Stock::shortage($wanted)) {
+            Toastr::error($error, 'Error');
+            return redirect()->back()->withInput();
+        }
+
+        $fraud = FraudGuard::check($request, $phone, $request->name, $request->address, (bool) $request->adv_trans_id);
+        if ($fraud['blocked']) {
+            Toastr::error($fraud['message'], 'Error');
+            return redirect()->back()->withInput();
         }
 
         $transaction_code = website()->b_code.uniqid();
@@ -119,12 +162,10 @@ class CheckoutURLController extends Controller
             $t_subtotal = 0;
             $advance = shipping_charge()[3];
             $discount = 0;
-            $aff_discount = 0;
 
             $coupon = Coupon::where('coupon_code',$request->coupon)->where('status','Active')->first();
             if (isset($coupon)) {
-                $discount = coupon_discount($request->coupon)[0];
-                $aff_discount = coupon_discount($request->coupon)[1];
+                $discount = coupon_discount($request->coupon);
             }
 
             $shipping_charge = 0;
@@ -158,6 +199,7 @@ class CheckoutURLController extends Controller
 
             }
 
+            $discount = min($discount, $t_subtotal);
             $total = $t_subtotal + $shipping_charge - $discount;
 
             // ----------order-----------
@@ -173,7 +215,6 @@ class CheckoutURLController extends Controller
                 $order->coupon = $coupon->coupon_code;
             }
             $order->discount = $discount;
-            $order->aff_discount = $aff_discount;
             $order->total = $total;
 
             if ($request->payment_method=='Online') {
@@ -190,11 +231,15 @@ class CheckoutURLController extends Controller
             }
             $order->payment_method = $request->payment_method;
             $order->name = $request->name;
-            $order->phone = $request->phone;
+            $order->phone = $phone;
             $order->address = $request->address;
             $order->comments = $request->comments;
             $order->transaction_id = $transaction_code;
+            $order->source = 'website';
+            FraudGuard::stamp($order, $request, $fraud);
             $order->save();
+
+            Stock::deduct($order);
 
         }
 
@@ -315,7 +360,7 @@ class CheckoutURLController extends Controller
 
                 // ------for sms--------
                 $order_code = $order->order_code;
-                $message = "প্রিয় গ্রাহক,\nঅভিনন্দন!\nআপনার অর্ডার নং ".$order_code." কনফার্ম করা হয়েছে এবং শীঘ্রই ডেলিভারী করা হবে।\n Cellbun.com";
+                $message = "প্রিয় গ্রাহক,\nঅভিনন্দন!\nআপনার অর্ডার নং ".$order_code." কনফার্ম করা হয়েছে এবং শীঘ্রই ডেলিভারী করা হবে।\n ".sms_title();
 
                 $number=$order->phone;
 
@@ -339,7 +384,7 @@ class CheckoutURLController extends Controller
 
             // ------for sms--------
             $order_code = $order->order_code;
-            $message = "প্রিয় গ্রাহক,\nঅভিনন্দন!\nআপনার অর্ডার নং ".$order_code." কনফার্ম করা হয়েছে এবং শীঘ্রই ডেলিভারী করা হবে।\n Cellbun.com";
+            $message = "প্রিয় গ্রাহক,\nঅভিনন্দন!\nআপনার অর্ডার নং ".$order_code." কনফার্ম করা হয়েছে এবং শীঘ্রই ডেলিভারী করা হবে।\n ".sms_title();
 
             $number=$order->phone;
 

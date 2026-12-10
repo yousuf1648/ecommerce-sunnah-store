@@ -43,6 +43,7 @@ Route::post('/add_to_cart_with_quentity','CartController@add_to_cart_with_quenti
 
 Route::get('/remove-cart/{id}','CartController@cart_remove')->name('cart_remove');
 Route::post('/cart-update','CartController@cart_update')->name('cart_update');
+Route::post('/cart-qty','CartController@cart_qty')->name('cart_qty');
 
 Route::get('/buy-now','CheckoutURLController@buy_now')->name('buy_now');
 Route::post('/buy-now-post-5sd4f8e5sd4f8e','CheckoutURLController@buy_now_post')->name('buy_now_post');
@@ -50,6 +51,11 @@ Route::post('/buy-now-post-5sd4f8e5sd4f8e','CheckoutURLController@buy_now_post')
 Route::get('/checkout','CheckoutURLController@checkout')->name('checkout');
 Route::post('/checkout-post-sdklfjei6sd5f9e','CheckoutURLController@checkout_sdifei56')->name('checkout_sdifei56');
 Route::get('/success','CheckoutURLController@success')->name('success');
+
+// customer order tracking + invoice (invoice link is signed, so it can't be guessed)
+Route::get('/track-order','OrderTrackController@track')->name('track_order');
+Route::post('/track-order','OrderTrackController@track_result')->name('track_order_result')->middleware('throttle:10,1');
+Route::get('/order-invoice/{order}','OrderTrackController@invoice')->name('order_invoice')->middleware('signed');
 
 
 Route::get('/bkash/checkout-url/callback', 'CheckoutURLController@callback')->name('url-callback');
@@ -62,15 +68,16 @@ Route::get('/bkash/checkout-url/refund-status', 'CheckoutURLController@getRefund
 Route::post('/bkash/checkout-url/refund-status', 'CheckoutURLController@refundStatus')->name('url-refund-status');
 
 // ----------registration-----------
-Route::get('/verify','RegistrationController@verify')->name('verify');
+Route::get('/verify','RegistrationController@verify_get');
+Route::post('/verify','RegistrationController@verify')->name('verify');
 Route::get('/confirm','RegistrationController@confirm')->name('confirm');
-Route::get('/resend-code-56sd4fe8961bba75','RegistrationController@resend')->name('resend');
+Route::post('/resend-code-56sd4fe8961bba75','RegistrationController@resend')->name('resend');
 Route::post('/confirm-post','RegistrationController@confirm_post')->name('confirm_post');
 Route::get('/forgot-password-6425s6df4c61bba75','RegistrationController@forgot_password')->name('forgot_password');
 Route::post('/forgot-password-post','RegistrationController@forgot_password_post')->name('forgot_password_post');
-
-// ----------affiliate------------
-Route::get('/affiliate','RegistrationController@affiliate')->name('affiliate');
+Route::get('/reset-password-7d3k9s2f61bba75','RegistrationController@reset_password')->name('reset_password');
+Route::post('/reset-password-post','RegistrationController@reset_password_post')->name('reset_password_post');
+Route::post('/reset-resend-code-4h8s2kd61bba75','RegistrationController@forgot_resend')->name('forgot_resend');
 
 Auth::routes();
 
@@ -123,22 +130,32 @@ Route::group(['as'=>'admin.','prefix'=>'admin','namespace'=>'Admin','middleware'
     Route::get('/invoice/{order_id}','OrderController@cash_memo')->name('cash_memo');
     Route::post('/order_update','OrderController@order_update')->name('order_update');
     Route::get('/order-search','OrderController@order_search')->name('order_search');
+    Route::get('/order-export','OrderController@order_export')->name('order_export');
+    Route::delete('/order/{order}','OrderController@destroy')->name('order_destroy');
+    Route::post('/order/{order}/merge','OrderController@merge')->name('order_merge');
+
+    // courier (Steadfast)
+    Route::post('/courier/send/{order}','CourierController@send')->name('courier.send');
+    Route::post('/courier/bulk-send','CourierController@bulkSend')->name('courier.bulk_send');
+    Route::post('/courier/sync/{order}','CourierController@sync')->name('courier.sync');
+    Route::post('/courier/sync-all','CourierController@syncAll')->name('courier.sync_all');
+    Route::get('/courier-settings','CourierController@settings')->name('courier_settings');
+    Route::post('/courier-settings','CourierController@saveSettings')->name('courier_settings.save');
+
+    // fake order protection
+    Route::get('/blocked-numbers','FraudController@index')->name('fraud.index');
+    Route::post('/blocked-numbers','FraudController@block')->name('fraud.block');
+    Route::delete('/blocked-numbers/{blocked}','FraudController@unblock')->name('fraud.unblock');
+
+    // sales report
+    Route::get('/report','ReportController@index')->name('report');
+
+    // staff accounts + permissions (owner admin only)
+    Route::resource('staff','StaffController')->except(['show']);
 
     // --------purchase report--------
     Route::get('/purchase','PurchaseController@purchase')->name('purchase');
     Route::get('/purchase-search','PurchaseController@purchase_search')->name('purchase_search');
-
-    // --------affiliate start--------
-    Route::get('/affiliate-member','AffiliateController@affiliate_member')->name('affiliate_member');
-    Route::get('/affiliate-member-details/{user_id}','AffiliateController@affiliate_member_details')->name('affiliate_member_details');
-    Route::get('/affiliate-member-search','AffiliateController@affiliate_member_search')->name('affiliate_member_search');
-    Route::get('/affiliate-order','AffiliateController@affiliate_order')->name('affiliate_order');
-    Route::get('/affiliate-order-search','AffiliateController@affiliate_order_search')->name('affiliate_order_search');
-    Route::resource('payment','PaymentController');
-    Route::get('/payment-search','PaymentController@payment_search')->name('payment_search');
-
-
-    // --------affiliate end--------
 
     // for slider/banner
     Route::resource('slider','SliderController');
@@ -179,14 +196,3 @@ Route::group(['as'=>'editor.','prefix'=>'editor','namespace'=>'Editor','middlewa
 
 });
 
-Route::group(['as'=>'affiliate.','prefix'=>'affiliate','namespace'=>'Affiliate','middleware'=>['auth','affiliate']], function (){
-    Route::get('/dashboard','DashboardController@dashboard')->name('dashboard');
-
-    Route::get('/affiliate-order','AffiliateController@affiliate_order')->name('affiliate_order');
-    Route::get('/affiliate-order-search','AffiliateController@affiliate_order_search')->name('affiliate_order_search');
-    Route::resource('payment','PaymentController');
-
-    // for settings
-    Route::get('settings','DashboardController@settings')->name('settings');
-    Route::put('password-update','DashboardController@updatePassword')->name('password.update');
-});

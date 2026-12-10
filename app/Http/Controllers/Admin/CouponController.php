@@ -32,8 +32,7 @@ class CouponController extends Controller
     {
         $products = Product::latest()->where('status','Active')->get();
         $title = "Create a new coupon";
-        $users = User::where('role_id',4)->orderBy('name','asc')->get();
-        return view('admin.coupon.create',compact('products','title','users'));
+        return view('admin.coupon.create',compact('products','title'));
     }
 
     /**
@@ -57,9 +56,6 @@ class CouponController extends Controller
         $coupon->product_id = $request->product_id;
         $coupon->discount = $request->discount;
         $coupon->type = $request->type;
-        $coupon->user_id = $request->user_id;
-        $coupon->affiliate_discount = $request->affiliate_discount;
-        $coupon->aff_dis_type = $request->aff_dis_type;
         $coupon->status = $request->status;
         $coupon->save();
 
@@ -78,8 +74,7 @@ class CouponController extends Controller
     {
         $products = Product::latest()->where('status','Active')->get();
         $title = "Update coupon";
-        $users = User::where('role_id',4)->orderBy('name','asc')->get();
-        return view('admin.coupon.edit',compact('products','title','coupon','users'));
+        return view('admin.coupon.edit',compact('products','title','coupon'));
     }
 
     /**
@@ -103,9 +98,6 @@ class CouponController extends Controller
         $coupon->product_id = $request->product_id;
         $coupon->discount = $request->discount;
         $coupon->type = $request->type;
-        $coupon->user_id = $request->user_id;
-        $coupon->affiliate_discount = $request->affiliate_discount;
-        $coupon->aff_dis_type = $request->aff_dis_type;
         $coupon->status = $request->status;
         $coupon->save();
 

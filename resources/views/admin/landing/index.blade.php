@@ -18,6 +18,18 @@
 
 <div class="mb-4">
     <div class="white-box">
+        <form action="{{ route('admin.landing.index') }}" method="get" class="form-inline mb-3" style="justify-content:flex-end;gap:6px;">
+            <input name="search" type="text" class="form-control input-sm" placeholder="Product title / code / URL / headline" value="{{ $search }}" style="min-width:260px;">
+            <select name="status" class="form-control input-sm">
+                <option value="">All status</option>
+                <option value="Active" {{ $status == 'Active' ? 'selected' : '' }}>Active</option>
+                <option value="Inactive" {{ $status == 'Inactive' ? 'selected' : '' }}>Inactive</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Search</button>
+            @if ($search !== '' || $status)
+                <a href="{{ route('admin.landing.index') }}" class="btn btn-default btn-sm">Clear</a>
+            @endif
+        </form>
         <div class="table-responsive">
             <table class="table table-bordered">
                 <thead>
@@ -26,6 +38,8 @@
                     <th>Product</th>
                     <th>Page URL</th>
                     <th width="8%">Views</th>
+                    <th width="8%">Orders</th>
+                    <th width="8%">Conversion</th>
                     <th width="8%">Status</th>
                     <th width="14%" class="text-center">Action</th>
                 </tr>
@@ -37,6 +51,8 @@
                         <td>{{ $p->Product ? $p->Product->title : '-' }}</td>
                         <td><a href="{{ route('landing.show', $p->slug) }}" target="_blank">{{ route('landing.show', $p->slug) }}</a></td>
                         <td>{{ $p->views }}</td>
+                        <td><a href="{{ route('admin.report') }}">{{ $p->orders_count }}</a></td>
+                        <td>{{ $p->views > 0 ? round($p->orders_count * 100 / $p->views, 1) : 0 }}%</td>
                         <td>{{ $p->status }}</td>
                         <td class="text-center">
                             <a href="{{ route('admin.landing.edit', $p->product_id) }}" class="btn btn-warning btn-xs"><i class="fa fa-pencil"></i></a>
@@ -47,7 +63,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center">No landing page yet.</td></tr>
+                    <tr><td colspan="8" class="text-center">{{ ($search !== '' || $status) ? 'No landing page matches your search.' : 'No landing page yet.' }}</td></tr>
                 @endforelse
                 </tbody>
             </table>

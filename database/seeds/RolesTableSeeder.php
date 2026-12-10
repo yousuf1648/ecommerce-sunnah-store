@@ -24,9 +24,5 @@ class RolesTableSeeder extends Seeder
             'name' => 'Editor',
             'slug' => 'editor',
         ]);
-        DB::table('roles')->insert([
-            'name' => 'Affiliate',
-            'slug' => 'affiliate',
-        ]);
     }
 }

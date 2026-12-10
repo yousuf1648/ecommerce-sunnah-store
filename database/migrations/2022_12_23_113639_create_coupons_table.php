@@ -19,9 +19,6 @@ class CreateCouponsTable extends Migration
             $table->string('product_id',15);
             $table->float('discount',12,2);
             $table->string('type',15);
-            $table->integer('user_id')->nullable();
-            $table->float('affiliate_discount',12,2)->nullable();
-            $table->string('aff_dis_type',15)->nullable();
             $table->string('status',15);
             $table->timestamps();
         });

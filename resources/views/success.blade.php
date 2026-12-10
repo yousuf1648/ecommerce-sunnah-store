@@ -38,6 +38,10 @@
                 <i class="material-icons" style="font-size: 18px;">shopping_bag</i>
                 <span>Continue Shopping</span>
             </a>
+            <a href="{{ \App\Http\Controllers\OrderTrackController::invoice_url($order) }}" class="ff-success-btn-outline">
+                <i class="material-icons" style="font-size: 18px;">receipt_long</i>
+                <span>View Invoice</span>
+            </a>
             @auth
                 <a href="{{ route('user.my_order') }}" class="ff-success-btn-outline">
                     <i class="material-icons" style="font-size: 18px;">local_shipping</i>

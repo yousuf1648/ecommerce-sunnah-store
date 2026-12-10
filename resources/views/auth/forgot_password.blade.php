@@ -31,7 +31,7 @@
 
             <div class="form-group mb-3">
                 <label for="phone">Phone Number (আপনার ফোন নম্বর)</label>
-                <input id="phone" type="text" class="@error('phone') is-invalid @enderror form-control" name="phone" value="{{ old('phone') }}" required autocomplete="phone" placeholder="01XXXXXXXXX">
+                <input id="phone" type="text" class="@error('phone') is-invalid @enderror form-control" name="phone" value="{{ old('phone') }}" required autocomplete="tel" placeholder="01XXXXXXXXX">
 
                 @error('phone')
                     <span class="invalid-feedback" role="alert">
@@ -40,7 +40,9 @@
                 @enderror
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mb-3"><span>Reset Password</span></button>
+            <p class="text-muted" style="font-size: 14px;">We will send a 5 digit verification code to this number.</p>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3"><span>Send Code</span></button>
 
             <p class="text-center mt-2 mb-0" style="font-size: 14px;">
                 Back to <a class="font-weight-bold" href="{{ route('login') }}">Login</a>

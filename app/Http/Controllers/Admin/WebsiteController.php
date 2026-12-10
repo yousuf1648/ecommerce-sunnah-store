@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Website;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
 use Illuminate\Http\Request;
@@ -20,7 +21,8 @@ class WebsiteController extends Controller
     public function index()
     {   
         $website = Website::latest()->first();
-        return view('admin.website.edit',compact('website'));
+        $serverIp = $this->serverIp();
+        return view('admin.website.edit',compact('website','serverIp'));
     }
 
     /**
@@ -31,7 +33,37 @@ class WebsiteController extends Controller
      */
     public function edit(Website $website)
     {
-        return view('admin.website.edit',compact('website'));
+        $serverIp = $this->serverIp();
+        return view('admin.website.edit',compact('website','serverIp'));
+    }
+
+    /**
+     * Server-এর public (outgoing) IP, যেটা SMS gateway-তে whitelist করতে হয়।
+     * External service থেকে বের করে ৬ ঘণ্টা cache রাখা হয়; না পেলে local IP।
+     */
+    private function serverIp()
+    {
+        $ip = Cache::remember('server_public_ip', 21600, function () {
+            foreach (['https://api.ipify.org', 'https://ifconfig.me/ip', 'https://icanhazip.com'] as $url) {
+                try {
+                    $res = (new \GuzzleHttp\Client(['timeout' => 3, 'connect_timeout' => 3]))->get($url);
+                    $ip = trim((string) $res->getBody());
+                    if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                        return $ip;
+                    }
+                } catch (\Exception $e) {
+                    // পরের service চেষ্টা করো
+                }
+            }
+            return null;
+        });
+
+        if (!$ip) {
+            Cache::forget('server_public_ip');
+            $ip = request()->server('SERVER_ADDR') ?: gethostbyname(gethostname());
+        }
+
+        return $ip;
     }
 
     /**
@@ -48,7 +80,26 @@ class WebsiteController extends Controller
             'email' => 'required',
             'address' => 'required',
             'phone' => 'required',
-            
+            'whatsapp' => 'nullable|max:30',
+            'facebook' => 'nullable|url|max:255',
+            'youtube' => 'nullable|url|max:255',
+            'twitter' => 'nullable|url|max:255',
+            'instagram' => 'nullable|url|max:255',
+            'tiktok' => 'nullable|url|max:255',
+            'messenger' => 'nullable|url|max:255',
+            'bkash_number' => 'nullable|max:30',
+            'nagad_number' => 'nullable|max:30',
+            'rocket_number' => 'nullable|max:30',
+            'bkash_type' => 'nullable|in:Personal,Merchant',
+            'nagad_type' => 'nullable|in:Personal,Merchant',
+            'rocket_type' => 'nullable|in:Personal,Merchant',
+            'delivery_inside' => 'required|integer|min:0',
+            'delivery_beside' => 'required|integer|min:0',
+            'delivery_outside' => 'required|integer|min:0',
+            'delivery_item_limit' => 'required|integer|min:0',
+            'sms_api_key' => 'nullable|max:191',
+            'sms_sender_id' => 'nullable|max:50',
+            'sms_title' => 'nullable|max:100',
         ]);
 
         // get form favicon
@@ -150,9 +201,6 @@ class WebsiteController extends Controller
             $popup_mobile = $website->popup_mobile;
         }
 
-        $icon =trim(implode("|",$request->icon),"|");
-        $link =trim(implode("|",$request->link),"|");
-
         $website->title = $request->title;
         $website->description = $request->description;
         $website->meta_keyword = $request->meta_keyword;
@@ -161,6 +209,29 @@ class WebsiteController extends Controller
         $website->email = $request->email;
         $website->address = $request->address;
         $website->phone = $request->phone;
+        $website->whatsapp = $request->whatsapp;
+        $website->facebook = $request->facebook;
+        $website->youtube = $request->youtube;
+        $website->twitter = $request->twitter;
+        $website->instagram = $request->instagram;
+        $website->tiktok = $request->tiktok;
+        $website->messenger = $request->messenger;
+        $website->bkash_number = $request->bkash_number;
+        $website->nagad_number = $request->nagad_number;
+        $website->rocket_number = $request->rocket_number;
+        $website->bkash_type = $request->bkash_type ?: 'Personal';
+        $website->nagad_type = $request->nagad_type ?: 'Personal';
+        $website->rocket_type = $request->rocket_type ?: 'Personal';
+        $website->delivery_inside = (int) $request->delivery_inside;
+        $website->delivery_beside = (int) $request->delivery_beside;
+        $website->delivery_outside = (int) $request->delivery_outside;
+        $website->delivery_item_limit = (int) $request->delivery_item_limit;
+        $website->sms_sender_id = $request->sms_sender_id;
+        $website->sms_title = $request->sms_title;
+        // keep the saved key when the field is left blank
+        if ($request->filled('sms_api_key')) {
+            $website->sms_api_key = $request->sms_api_key;
+        }
         $website->favicon = $fav_icon;
         $website->logo = $logo_image;
         $website->buy_now = $path;
@@ -176,8 +247,6 @@ class WebsiteController extends Controller
         $website->google_map = $request->google_map;
         $website->header_extra_code = $request->header_extra_code;
         $website->body_extra_code = $request->body_extra_code;
-        $website->icon = $icon;
-        $website->link = $link;
         $website->save();
 
         Toastr::success('Website Information Successfully Update!' ,'Success');

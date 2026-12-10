@@ -28,27 +28,9 @@
                             <label for="" class="col-xs-5 col-form-label">Status :</label>
                             <div class="col-xs-7 text-right">                      
                                 <select name="order_status" id="order_status" onchange="this.form.submit()" >
-                                    <option 
-                                @if ($order->order_status=='Pending') selected @endif
-                                    value="Pending">Pending</option>
-                                    <option 
-                                @if ($order->order_status=='Confirmed') selected @endif
-                                    value="Confirmed">Confirmed</option>
-                                    <option 
-                                @if ($order->order_status=='Processing') selected @endif
-                                    value="Processing">Processing</option>
-                                    <option 
-                                @if ($order->order_status=='Delivered') selected @endif
-                                    value="Delivered">Delivered</option>
-                                    <option 
-                                @if ($order->order_status=='Successed') selected @endif
-                                    value="Successed">Successed</option>
-                                    <option 
-                                @if ($order->order_status=='Refund') selected @endif
-                                    value="Refund">Refund</option>
-                                    <option 
-                                @if ($order->order_status=='Canceled') selected @endif
-                                    value="Canceled">Canceled</option>
+                                    @foreach (App\Services\OrderStatus::ALL as $st)
+                                        <option value="{{ $st }}" @if ($order->order_status == $st) selected @endif>{{ $st }}</option>
+                                    @endforeach
                                 </select>
                             </div>
                         </div>
@@ -59,23 +41,113 @@
     </div>
     <hr style="margin: 0.5rem auto 2.2rem;">
 
+    @php
+        $level = $order->riskLevel();
+        $levelText = ['low' => 'নিরাপদ', 'medium' => 'সন্দেহজনক', 'high' => 'ঝুঁকিপূর্ণ'][$level];
+        $levelClass = ['low' => 'success', 'medium' => 'warning', 'high' => 'danger'][$level];
+    @endphp
     <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6">
             <div class="panel panel-default">
                 <div class="panel-heading">
                     Customer Information
-                </div><!-- End .card-header -->
+                    @if ($order->source == 'landing')
+                        <span class="label label-info pull-right">Landing page{{ $order->landingPage ? ': '.$order->landingPage->slug : '' }}</span>
+                    @endif
+                </div>
 
                 <div class="panel-body">
                     <p>
-                        <strong>Name : </strong> {{$order->name}}<br>                
-                        <strong>Phone : </strong> {{$order->phone}}<br>                
+                        <strong>Name : </strong> {{$order->name}}<br>
+                        <strong>Phone : </strong> {{$order->phone}}
+                        <a href="tel:{{ $order->phone }}" class="btn btn-default btn-xs"><i class="fa fa-phone"></i> Call</a><br>
                         <strong>Address : </strong> {{$order->address}}
+                        @if ($order->ip)
+                            <br><small class="text-muted">IP: {{ $order->ip }}</small>
+                        @endif
                     </p>
-                </div><!-- End .card-body -->
-            </div><!-- End .card -->
-        </div><!-- End .col-md-6 -->
-    </div><!-- End .row -->
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="panel panel-{{ $levelClass }}">
+                <div class="panel-heading">
+                    Fake order check: <strong>{{ $levelText }}</strong> (Risk {{ $order->risk_score }}/100)
+                    @if ($isBlocked) <span class="label label-default pull-right">BLOCKED</span> @endif
+                </div>
+                <div class="panel-body">
+                    <p style="margin-bottom:6px;">
+                        এই নম্বরের আগের অর্ডার:
+                        মোট <strong>{{ $history['total'] }}</strong> ·
+                        সফল <strong class="text-success">{{ $history['delivered'] }}</strong> ·
+                        বাতিল/ফেরত <strong class="text-danger">{{ $history['returned'] }}</strong> ·
+                        চলমান <strong>{{ $history['open'] }}</strong>
+                        @if ($history['total'] > 0)
+                            <a href="{{ route('admin.order_search', ['search' => $order->phone]) }}">(দেখুন)</a>
+                        @endif
+                    </p>
+                    @if ($order->riskFlags())
+                        <ul style="padding-left:18px;margin-bottom:8px;">
+                            @foreach ($order->riskFlags() as $flag)
+                                <li>{{ App\Services\FraudGuard::label($flag) }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    @if (!$isBlocked && staff_can('customers'))
+                        <form action="{{ route('admin.fraud.block') }}" method="POST" class="form-inline" onsubmit="return confirm('{{ $order->phone }} নম্বর block করবেন? এই নম্বর থেকে আর অর্ডার আসবে না।')">
+                            @csrf
+                            <input type="hidden" name="phone" value="{{ $order->phone }}">
+                            <input type="text" name="reason" class="form-control input-sm" placeholder="কারণ (ঐচ্ছিক)" value="Fake order {{ $order->order_code }}">
+                            <button class="btn btn-danger btn-xs"><i class="fa fa-ban"></i> নম্বর Block</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel panel-info">
+        <div class="panel-heading"><i class="fa fa-truck"></i> Courier (Steadfast)</div>
+        <div class="panel-body">
+            @if ($order->consignment_id)
+                <p style="margin:0 0 8px;">
+                    <strong>Consignment ID:</strong> {{ $order->consignment_id }} &nbsp;
+                    <strong>Tracking:</strong> {{ $order->tracking_code }} &nbsp;
+                    <strong>Status:</strong> <span class="label label-default">{{ App\Services\Steadfast::label($order->courier_status) }}</span> &nbsp;
+                    <small class="text-muted">পাঠানো: {{ optional($order->courier_sent_at)->format('d M Y h:i A') }}</small>
+                </p>
+                <form action="{{ route('admin.courier.sync', $order->id) }}" method="POST">
+                    @csrf
+                    <button class="btn btn-default btn-xs"><i class="fa fa-refresh"></i> স্ট্যাটাস আপডেট</button>
+                </form>
+            @elseif (in_array($order->order_status, App\Order::STOCK_RETURN_STATUSES))
+                <p class="text-muted" style="margin:0;">বাতিল/ফেরত অর্ডার কুরিয়ারে পাঠানো যায় না।</p>
+            @else
+                <form action="{{ route('admin.courier.send', $order->id) }}" method="POST" onsubmit="return confirm('Steadfast-এ পাঠাবেন? COD: {{ number_format($order->due()) }}৳')">
+                    @csrf
+                    <button class="btn btn-primary btn-sm"><i class="fa fa-truck"></i> Steadfast-এ পাঠান (COD {{ number_format($order->due()) }}৳)</button>
+                    <small class="text-muted">পাঠালে অর্ডার "Delivered" (কুরিয়ারে হস্তান্তর) হবে এবং গ্রাহক ট্র্যাকিং কোডসহ SMS পাবেন।</small>
+                </form>
+            @endif
+        </div>
+    </div>
+
+    @if ($mergeable->count() && staff_can('order_delete') && !$order->consignment_id)
+        <div class="alert alert-warning">
+            <strong>একই নম্বর থেকে আরও {{ $mergeable->count() }}টি চলমান অর্ডার আছে।</strong>
+            একসাথে পাঠাতে চাইলে এই অর্ডারে merge করুন (প্রোডাক্টগুলো এখানে চলে আসবে, ডেলিভারি চার্জ এই অর্ডারেরটাই থাকবে, অন্য অর্ডারটি মুছে যাবে)।
+            <div style="margin-top:8px;">
+                @foreach ($mergeable as $m)
+                    <form action="{{ route('admin.order_merge', $order->id) }}" method="POST" style="display:inline-block;margin:0 6px 6px 0;" onsubmit="return confirm('{{ $m->order_code }} এই অর্ডারে merge করবেন?')">
+                        @csrf
+                        <input type="hidden" name="source_id" value="{{ $m->id }}">
+                        <button class="btn btn-warning btn-xs">{{ $m->order_code }} ({{ number_format($m->total) }}৳, {{ $m->order_status }}) → merge</button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+    @endif
     
 
     <div class="well" style="min-height: auto;">
@@ -100,10 +172,10 @@
                 @foreach(order_products($order->edit_code) as $key=>$orderproduct)
 
                   <tr>                                
-                    <td><img src="{{ Storage::disk('public')->url('product/cropped-'.$orderproduct->Product->cover_photo) }}" style="height: 75px;width: auto;"></td>
+                    <td>@if ($orderproduct->Product)<img src="{{ Storage::disk('public')->url('product/cropped-'.$orderproduct->Product->cover_photo) }}" style="height: 75px;width: auto;">@endif</td>
                     <td>
-                        <strong>{{ $orderproduct->Product->title }}</strong><br />
-                        <small>ID # {{$orderproduct->Product->product_code}}</small>
+                        <strong>{{ $orderproduct->Product ? $orderproduct->Product->title : $orderproduct->title }}</strong><br />
+                        @if ($orderproduct->Product)<small>ID # {{$orderproduct->Product->product_code}}</small>@else<small class="text-danger">প্রোডাক্টটি মুছে ফেলা হয়েছে</small>@endif
                         <br>
                         <small>
                             {!! $orderproduct->variant !!}
@@ -167,6 +239,12 @@
   <button data-toggle="modal" data-target="#create" class="btn btn-success btn-xs pull-left">Update</button>
 
   <a href="{{ route('admin.cash_memo',$order->id) }}" target="_blank" class="btn btn-warning btn-xs pull-right"><i class="fa fa-print"></i> Invoice</a>
+  @if (staff_can('order_delete'))
+    <form action="{{ route('admin.order_destroy', $order->id) }}" method="POST" class="pull-right" style="margin-right:8px;" onsubmit="return confirm('{{ $order->order_code }} অর্ডারটি পুরোপুরি মুছে ফেলবেন? এটা ফেরত আনা যাবে না।')">
+      @csrf @method('DELETE')
+      <button class="btn btn-danger btn-xs"><i class="fa fa-trash"></i> Delete</button>
+    </form>
+  @endif
 </div>
 
 

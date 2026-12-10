@@ -31,7 +31,6 @@
                         <th width="10%" >Coupon</th>
                         <th width="30%" >Product</th>
                         <th width="10%" >Discount</th>
-                        {{-- <th width="25%" >Affiliate</th> --}}
                         <th width="8%" class="text-center">Status</th>
                         <th class="text-center" width="8%" >Action</th>
                     </tr>
@@ -49,12 +48,6 @@
                             @endif
                           </td>
                           <td>{{ $coupon->discount }} {{ $coupon->type }}</td>
-                          {{-- <td>
-                            @if ($coupon->user_id)
-                            Mem: {{ $coupon->User->name }} - {{ $coupon->User->phone }} <br>
-                            Dis: {{ $coupon->affiliate_discount }} {{ $coupon->aff_dis_type }}
-                            @endif
-                          </td> --}}
                           <td class="text-center">{{ $coupon->status }}</td>
                           <td class="text-center">
                               <a target="_blank" href="{{ route('admin.coupon.edit',$coupon->id) }}" class="btn btn-warning btn-xs"><i class="fa fa-pencil"></i></a>

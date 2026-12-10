@@ -57,11 +57,7 @@
                 <label>Sub headline</label>
                 <input type="text" name="subheadline" class="form-control" value="{{ $v('subheadline') }}">
             </div>
-            <div class="form-group col-md-4">
-                <label>Phone (call link)</label>
-                <input type="text" name="phone" class="form-control" value="{{ $v('phone') }}">
-            </div>
-            <div class="form-group col-md-8">
+            <div class="form-group col-md-12">
                 <label>Order button text</label>
                 <input type="text" name="button_text" class="form-control" value="{{ $v('button_text','অর্ডার করতে চাই') }}">
             </div>

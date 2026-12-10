@@ -23,7 +23,6 @@ class CreateOrdersTable extends Migration
             $table->string('coupon',50)->nullable();
             $table->float('discount',12,2)->default(0);
             $table->float('total',12,2);
-            $table->float('aff_discount',12,2)->default(0);
 
             $table->string('payment_method',100);
             $table->string('transaction_id')->nullable();

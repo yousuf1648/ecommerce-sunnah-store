@@ -60,7 +60,12 @@
                             <td>{{ price($product->id)[1] }}</td>
                             <td>{{ number_format(price($product->id)[2],2) }}</td>
 
-                            <td>{{ $product->availability }}</td>
+                            <td>
+                                {{ $product->availability }}
+                                @if ($product->stock !== null)
+                                    <br><small class="{{ $product->stock <= 5 ? 'text-danger' : 'text-muted' }}"><strong>Stock: {{ $product->stock }}</strong></small>
+                                @endif
+                            </td>
                             <td>{{ $product->status }}</td>
                             <td>{{ $product->User->name }}</td>
                             <td>{{ $product->created_at->format('d-m-Y') }}</td>
@@ -68,6 +73,9 @@
                             <td class="text-center">
                                 <a href="{{ route('admin.product.edit',$product->id) }}" class=" waves-effect btn btn-warning btn-xs">
                                     <i class="fa fa-pencil"></i>
+                                </a>
+                                <a href="{{ route('admin.product_pricing',$product->id) }}" class="waves-effect btn btn-success btn-xs" title="Pricing">
+                                    <i class="fa fa-money"></i>
                                 </a>
                                 <a href="{{ route('admin.landing.edit',$product->id) }}" class="waves-effect btn btn-info btn-xs" title="Landing page">
                                     <i class="fa fa-rocket"></i>

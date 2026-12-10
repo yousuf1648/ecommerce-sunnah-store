@@ -1,7 +1,7 @@
 @php
     $site = website();
     $cleanPhone = isset($site->phone) ? preg_replace('/[^0-9]/', '', $site->phone) : '';
-    $waPhone = $cleanPhone ? (substr($cleanPhone, 0, 2) === '88' ? $cleanPhone : '88' . $cleanPhone) : '';
+    $waPhone = whatsapp_number();
     $pPrice = price($product->id);
     $salePrice = $pPrice[0] ? (float) $pPrice[0] : 0;
     $oldPrice = $pPrice[1] ? (float) $pPrice[1] : 0;
@@ -183,7 +183,7 @@
                     {{-- Secondary Order Links: Call & WhatsApp --}}
                     <div class="ff-pd-secondary-grid">
                         @if (isset($site->phone) && $site->phone)
-                            <a href="tel:{{ $site->phone }}" class="ff-pd-sec-btn ff-pd-call-btn">
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', strip_tags($site->phone)) }}" class="ff-pd-sec-btn ff-pd-call-btn">
                                 <i class="material-icons">call</i>
                                 <div>
                                     <small>Call for Order</small>
@@ -235,7 +235,7 @@
                         <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
                             <div class="sharethis-inline-share-buttons" style="z-index: 1;"></div>
                             <div class="copy_link">
-                                <a id="affiliate_link_{{ $product->id }}" href="javascript:void(0)" onclick="affiliate_link_copy({{ $product->id }})" class="tooltip" rel="{{ route('product_details', $product->slug) }}"><i class="material-icons">link</i></a>
+                                <a id="product_link_{{ $product->id }}" href="javascript:void(0)" onclick="product_link_copy({{ $product->id }})" class="tooltip" rel="{{ route('product_details', $product->slug) }}"><i class="material-icons">link</i></a>
                                 <span class="tooltip_content">Copy link</span>
                             </div>
                         </div>

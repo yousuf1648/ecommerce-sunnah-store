@@ -32,99 +32,58 @@ class CartController extends Controller
         
         $varient = ProductPrice::where('product_id',$product_id)->where('code',$vcode)->orderBy('id','desc')->first();
         if (!$varient) {
+            if ($request->ajax()) {
+                return response()->json(['success' => false, 'message' => 'Please select a product first.'], 422);
+            }
             Toastr::error('Please select a product first.' ,'Error');
             return redirect()->back();
         }
 
         $vcode = $product_id.'-'.$vcode;
+        $quantity = max(1, (int) $request->quantity);
 
-        // return $varient;
-        if ($request->submit=='buy_now') {
-            $cart = session()->get('cart');
-        
-            // if cart is empty then this the first product
-            if(!$cart) {
-            
-                $cart = [
-                        $vcode => [
-                            "quantity" => $request->quantity
-                        ]
-                ];
-            
-                session()->put('cart', $cart);
-                
-                return redirect()->route('checkout');
-            }
-            
-            // if cart not empty then check if this product exist then increment quantity
-            if(isset($cart[$vcode])) {
-    
-                $cart[$vcode]["quantity"] = $request->quantity;
-    
-                session()->put('cart', $cart);
-            
-                return redirect()->route('checkout');
-            
-            }
-            
-            // if item not exist in cart then add to cart with quantity = 1
-            $cart[$vcode] = [
-                "quantity" => $request->quantity
-            ];
-            
-            session()->put('cart', $cart);
-            
+        // add the item, or set its quantity if it is already in the cart
+        $cart = session()->get('cart', []);
+        $cart[$vcode] = [
+            "quantity" => $quantity
+        ];
+        session()->put('cart', $cart);
+
+        if ($request->submit == 'buy_now') {
             return redirect()->route('checkout');
-
-        } else {
-            $cart = session()->get('cart');
-        
-            // if cart is empty then this the first product
-            if(!$cart) {
-            
-                $cart = [
-                        $vcode => [
-                            "quantity" => $request->quantity
-                        ]
-                ];
-            
-                session()->put('cart', $cart);
-                
-                $link = '<a href="'.route('cart').'" style="text-transform: uppercase;color: white;border-bottom: 2px solid white;padding-bottom: 2px;">View Cart</a>';
-                $link2 = '<a href="'.route('cart').'" style="color: white;">Product has added to cart successfully.</a>';
-                Toastr::success($link2,$link);
-                return redirect()->back();
-            }
-            
-            // if cart not empty then check if this product exist then increment quantity
-            if(isset($cart[$vcode])) {
-    
-                $cart[$vcode]["quantity"] = $request->quantity;
-    
-                session()->put('cart', $cart);
-            
-                 $link = '<a href="'.route('cart').'" style="text-transform: uppercase;color: white;border-bottom: 2px solid white;padding-bottom: 2px;">View Cart</a>';
-                 $link2 = '<a href="'.route('cart').'" style="color: white;">Update product has added to cart successfully.</a>';
-    
-                Toastr::success($link2,$link);
-                return redirect()->back();
-            
-            }
-            
-            // if item not exist in cart then add to cart with quantity = 1
-            $cart[$vcode] = [
-                "quantity" => $request->quantity
-            ];
-            
-            session()->put('cart', $cart);
-            
-            $link = '<a href="'.route('cart').'" style="text-transform: uppercase;color: white;border-bottom: 2px solid white;padding-bottom: 2px;">View Cart</a>';
-            
-            $link2 = '<a href="'.route('cart').'" style="color: white;">Product added to cart successfully.</a>';
-            Toastr::success($link2,$link);
-            return redirect()->back();
         }
 
+        $message = 'পণ্যটি কার্টে যোগ হয়েছে।';
+        if ($request->ajax()) {
+            return response()->json(array_merge(['success' => true, 'message' => $message], $this->cart_summary()));
+        }
+
+        Toastr::success($message, 'Cart');
+        return redirect()->back();
+    }
+
+    // cart count, total and mini-cart HTML, for updating the header after an AJAX add
+    private function cart_summary($with_page = false)
+    {
+        $cart = session()->get('cart', []);
+        $total = 0;
+        foreach ($cart as $code => $details) {
+            $v = variant($code);
+            if ($v) {
+                $total += $v->sale_price * $details['quantity'];
+            }
+        }
+
+        $data = [
+            'count' => count($cart),
+            'total' => number_format($total),
+            'subtotal' => $total,
+            'mini_cart' => view('layouts.frontend.partial.cart')->render(),
+        ];
+        if ($with_page) {
+            $data['cart_page'] = view('layouts.frontend.partial.cart_page')->render();
+        }
+        return $data;
     }
 
      // for cart add_to_cart
@@ -151,9 +110,6 @@ class CartController extends Controller
         
             session()->put('cart', $cart);
             
-            $link = '<a href="'.route('cart').'" style="text-transform: uppercase;color: white;border-bottom: 2px solid white;padding-bottom: 2px;">View Cart</a>';
-            $link2 = '<a href="'.route('cart').'" style="color: white;">Product has added to cart successfully.</a>';
-            Toastr::success($link2,$link);
             return redirect()->back();
         }
         
@@ -164,10 +120,7 @@ class CartController extends Controller
 
             session()->put('cart', $cart);
         
-             $link = '<a href="'.route('cart').'" style="text-transform: uppercase;color: white;border-bottom: 2px solid white;padding-bottom: 2px;">View Cart</a>';
-             $link2 = '<a href="'.route('cart').'" style="color: white;">Update product has added to cart successfully.</a>';
 
-            Toastr::success($link2,$link);
             return redirect()->back();
         
         }
@@ -179,48 +132,57 @@ class CartController extends Controller
         
         session()->put('cart', $cart);
         
-        $link = '<a href="'.route('cart').'" style="text-transform: uppercase;color: white;border-bottom: 2px solid white;padding-bottom: 2px;">View Cart</a>';
         
-        $link2 = '<a href="'.route('cart').'" style="color: white;">Product added to cart successfully.</a>';
-        Toastr::success($link2,$link);
         return redirect()->back();
 	}
 
 	public function cart_update(Request $request)
     {
-        // return $request;
-        foreach ($request->code as $key => $vcode) {
-            if($vcode and $request->quantity[$key]){
-                $cart = session()->get('cart');
-            
-                $cart[$vcode]["quantity"] = $request->quantity[$key];
-            
-                session()->put('cart', $cart);
-            
+        $cart = session()->get('cart', []);
+        foreach ((array) $request->code as $key => $vcode) {
+            $qty = isset($request->quantity[$key]) ? (int) $request->quantity[$key] : 0;
+            if ($vcode && $qty > 0 && isset($cart[$vcode])) {
+                $cart[$vcode]["quantity"] = $qty;
             }
         }
+        session()->put('cart', $cart);
 
-        Toastr::success('Cart updated successfully.','Success');
+        Toastr::success('কার্ট আপডেট হয়েছে।', 'Cart');
         return redirect()->back();
     }
-	 
-    public function cart_remove($vcode)
+
+    // AJAX: set one item's quantity from the cart page +/- buttons
+    public function cart_qty(Request $request)
     {
-        if($vcode) {
- 
-            $cart = session()->get('cart');
- 
-            if(isset($cart[$vcode])) {
- 
-                unset($cart[$vcode]);
- 
-                session()->put('cart', $cart);
-            }
- 
-            Toastr::success('Item has removed from cart successfully.','Success');
-            return redirect()->back();
+        $vcode = $request->code;
+        $qty = min(999, max(1, (int) $request->quantity));
+
+        $cart = session()->get('cart', []);
+        if (!$vcode || !isset($cart[$vcode])) {
+            return response()->json(array_merge(['success' => false, 'message' => 'Item not found in cart.'], $this->cart_summary(true)), 404);
         }
+
+        $cart[$vcode]["quantity"] = $qty;
+        session()->put('cart', $cart);
+
+        return response()->json(array_merge(['success' => true, 'message' => 'কার্ট আপডেট হয়েছে।'], $this->cart_summary(true)));
     }
 
+    public function cart_remove(Request $request, $vcode)
+    {
+        $cart = session()->get('cart', []);
+        if ($vcode && isset($cart[$vcode])) {
+            unset($cart[$vcode]);
+            session()->put('cart', $cart);
+        }
+
+        $message = 'পণ্যটি কার্ট থেকে সরানো হয়েছে।';
+        if ($request->ajax()) {
+            return response()->json(array_merge(['success' => true, 'message' => $message], $this->cart_summary(true)));
+        }
+
+        Toastr::success($message, 'Cart');
+        return redirect()->back();
+    }
 
 }

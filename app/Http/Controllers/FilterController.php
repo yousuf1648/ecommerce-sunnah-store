@@ -26,7 +26,7 @@ class FilterController extends Controller
     public function coupon_ajax_price(Request $request)
     {
         $coupon_code = $request->coupon;
-        return coupon_discount($coupon_code)[0];
+        return coupon_discount($coupon_code);
     }
     
     
@@ -39,22 +39,36 @@ class FilterController extends Controller
         return $price;
     }
 
+    // Multibyte-safe (বাংলা সহ) fuzzy LIKE pattern: "abc" => "a%b%c"
+    private function search_pattern($text)
+    {
+        $text = preg_replace('/\s+/u', '', (string) $text);
+        $chars = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY);
+        return implode('%', $chars ?: []);
+    }
+
     public function ajax_search(Request $request)
     {
         if (!(empty($request->search))) {
-            $searchTerm = $request->search;
-            $queryText = implode('%',str_split(str_replace(" ","",$searchTerm)));
-           $product = Product::query()->where('title','LIKE',"%{$queryText}%")->where('status','Active')->latest()->limit(50)->get();
+            $queryText = $this->search_pattern($request->search);
+           $product = Product::query()
+               ->where('status','Active')
+               ->where(function ($q) use ($queryText) {
+                   $q->where('title','LIKE',"%{$queryText}%")
+                     ->orWhere('eng','LIKE',"%{$queryText}%");
+               })
+               ->latest()->limit(50)->get();
            if ($product->count()!=0) {
                $result = null;
                $result.='<table class="table">';
                foreach ($product as $product) {
                 $image = 'storage/product/cropped-'.$product->cover_photo;
-                   $result.='<tr style="cursor: pointer;" onclick="get_product_title(\'' .$product->title. '\')">
+                $url = route('product_details', $product->slug);
+                   $result.='<tr style="cursor: pointer;" onclick="window.location.href=\''.e($url).'\'">
                                <td width="50px">
-                                   <img src="'.asset($image).'" width="50px" height="50px" class="img-responsive"/>
+                                   <a href="'.e($url).'"><img src="'.asset($image).'" width="50px" height="50px" class="img-responsive"/></a>
                                </td>
-                               <td>'.$product->title.'</td>
+                               <td><a href="'.e($url).'" style="color:inherit;text-decoration:none;display:block;">'.e($product->title).'</a></td>
                             </tr>';
                }
                $result.='</table>';
@@ -70,7 +84,7 @@ class FilterController extends Controller
         $query = Product::query();
         $query = $query->where('status','Active');
 
-        $queryText = implode('%',str_split(str_replace(" ","",$search)));
+        $queryText = $this->search_pattern($search);
         if (isset($search)) {
             $query = $query->where(function ($query) use ($queryText) {
                 $query->where('title','LIKE',"%{$queryText}%")
@@ -79,7 +93,7 @@ class FilterController extends Controller
         }
 
         $query = $query->latest()->paginate(30);
-        $query->withPath('?search='.$search);
+        $query->withPath('?search='.urlencode($search));
 
         $products = $query;
         $title = $search;

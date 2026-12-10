@@ -47,9 +47,6 @@ class RegisterController extends Controller
         } elseif (Auth::check() && Auth::user()->role->id == 3)
         {
             $this->redirectTo = route('editor.dashboard');
-        } elseif (Auth::check() && Auth::user()->role->id == 4)
-        {
-            $this->redirectTo = route('affiliate.dashboard');
         } else {
             $this->redirectTo = route('login');
         }

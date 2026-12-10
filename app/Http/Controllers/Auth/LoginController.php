@@ -43,10 +43,7 @@ class LoginController extends Controller
             $this->redirectTo = route('user.dashboard');
         } elseif (Auth::check() && Auth::user()->role->id == 3)
         {
-            $this->redirectTo = route('editor.dashboard');
-        } elseif (Auth::check() && Auth::user()->role->id == 4)
-        {
-            $this->redirectTo = route('affiliate.dashboard');
+            $this->redirectTo = route('admin.dashboard');
         } else {
             $this->redirectTo = route('login');
         }
@@ -60,7 +57,15 @@ class LoginController extends Controller
         $login = request()->input('login');
     
         $fieldType = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
-    
+
+        // match 01XXXXXXXXX accounts when typed as +880..., unless the number is stored exactly as typed
+        if ($fieldType == 'phone' && !\App\User::where('phone', $login)->exists()) {
+            $normalized = normalize_phone($login);
+            if (\App\User::where('phone', $normalized)->exists()) {
+                $login = $normalized;
+            }
+        }
+
         request()->merge([$fieldType => $login]);
     
         return $fieldType;

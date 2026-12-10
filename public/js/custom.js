@@ -150,8 +150,8 @@ window.onclick = function(event) {
   }
 } 
   
-function affiliate_link_copy(id) {
-	var text = $('#affiliate_link_'+id).attr('rel');
+function product_link_copy(id) {
+	var text = $('#product_link_'+id).attr('rel');
 	var elem = document.createElement("textarea");
 	document.body.appendChild(elem);
 	elem.value = text;

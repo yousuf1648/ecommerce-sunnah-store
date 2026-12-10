@@ -133,25 +133,20 @@
                     </div>
                     
                     <div class="form-group row mt-4">
-                        <label for="Sell price" class="col-md-2 col-form-label">Delivery charge <i class="text-danger">*</i></label>
-                        <div class="col-md-2 col-xs-6 mb-2 pr-1">
-                            <small>Inside dhaka</small>
-                            <input name="inside" required type="text" class="form-control" id="inside" placeholder="Inside dhaka.." value="{{ $product->inside }}" >
-                        </div>
-                        <div class="col-md-2 col-xs-6 mb-2 pl-1 pr-md-1">
-                            <small>Beside dhaka</small>
-                            <input name="beside" required type="text" class="form-control" id="beside" placeholder="Beside dhaka.." value="{{ $product->beside }}" >
-                        </div>
-                        <div class="col-md-2 col-xs-6 mb-2 pr-1 pl-md-1">
-                            <small>Outside dhaka</small>
-                            <input name="outside" required type="text" class="form-control" id="outside" placeholder="Outside dhaka.." value="{{ $product->outside }}" >
-                        </div>
-                        <div class="col-md-2 col-xs-6 mb-2 pl-1">
-                            <small>Up to how many quantity</small>
-                            <input name="item_amount" required type="text" class="form-control mb-1" id="item_amount" placeholder="Up to how many quantity" value="{{ $product->item_amount }}" >
+                        <label class="col-md-2 col-form-label">Delivery charge</label>
+                        <div class="col-md-8">
+                            <label style="display:inline-flex;align-items:center;gap:8px;font-weight:600;margin:7px 0 4px;cursor:pointer;">
+                                <input type="checkbox" name="free_delivery" value="1" {{ $product->free_delivery ? 'checked' : '' }} style="width:18px;height:18px;">
+                                এই product-এ Free delivery
+                            </label>
+                            <small class="d-block text-muted">
+                                টিক না দিলে Website setting-এর delivery charge
+                                (Inside {{ website()->delivery_inside }}৳ / Beside {{ website()->delivery_beside }}৳ / Outside {{ website()->delivery_outside }}৳)
+                                প্রতি {{ website()->delivery_item_limit ?: 'অর্ডারে' }}{{ website()->delivery_item_limit ? ' পিসে একবার' : ' একবার' }} যোগ হবে। Free delivery product-এর পিস হিসাবে ধরা হয় না।
+                            </small>
                         </div>
                     </div>
-      
+
                     <div class="form-group row">
                         <label for="Sell price" class="col-md-2 col-form-label">Advance <i class="text-danger">*</i></label>
                         <div class="col-md-8">

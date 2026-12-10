@@ -28,9 +28,8 @@
             <h2 class="text-center">Register Account</h2>
         </div>
         <div class="p-body">
-            <form method="get" action="{{ route('verify') }}">
+            <form method="post" action="{{ route('verify') }}">
                 @csrf
-                <input type="hidden" name="rcode" value="cus">
                 <div class="form-group mb-3">
                     <label>Name ( আপনার নাম ) *</label>
                     <input id="name" type="text" class="@error('name') is-invalid @enderror form-control" name="name" value="{{ old('name') }}" required autocomplete="name" placeholder="Name">
@@ -55,7 +54,7 @@
 
                 <div class="form-group mb-3">
                     <label>Phone ( আপনার ফোন নম্বর ) *</label>
-                    <input id="phone" type="text" class=" @error('phone') is-invalid @enderror form-control" name="phone" value="{{ old('phone') }}" required autocomplete="phone" autofocus placeholder="Phone">
+                    <input id="phone" type="text" class=" @error('phone') is-invalid @enderror form-control" name="phone" value="{{ old('phone') }}" required autocomplete="tel" autofocus placeholder="01XXXXXXXXX">
 
                     @error('phone')
                         <span class="invalid-feedback" role="alert">

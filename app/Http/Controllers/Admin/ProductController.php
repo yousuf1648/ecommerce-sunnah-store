@@ -7,6 +7,7 @@ use App\Category;
 use App\Brand;
 use App\ProductUnit;
 use App\ProductPrice;
+use App\LandingPagePackage;
 use Auth;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
@@ -78,6 +79,7 @@ class ProductController extends Controller
             'eng' => 'nullable|max:200',
             'slug' => 'required|max:150|unique:products',
             'availability' => 'required',
+            'stock' => 'nullable|integer|min:0',
             'condition' => 'required',
             'cover_photo' => 'nullable|mimes:jpeg,webp,gif,png,jpg',
         ]);
@@ -181,6 +183,11 @@ class ProductController extends Controller
         $product->short_description = $request->short_description;
         $product->long_description = $request->long_description;
         $product->availability = $request->availability;
+        // stock quantity: empty = not tracked; when tracked, availability follows it
+        $product->stock = $request->filled('stock') ? (int) $request->stock : null;
+        if ($product->stock !== null) {
+            $product->availability = $product->stock > 0 ? 'In stock' : 'Out of stock';
+        }
         if ($request->offer) {
             $product->offer = $request->offer;
         }else {
@@ -267,6 +274,7 @@ class ProductController extends Controller
             'eng' => 'nullable|max:200',
             'slug' => 'required|max:150',
             'availability' => 'required',
+            'stock' => 'nullable|integer|min:0',
             'condition' => 'required',
             'cover_photo' => 'nullable|mimes:jpeg,webp,gif,png,jpg',
         ]);
@@ -395,6 +403,11 @@ class ProductController extends Controller
         $product->short_description = $request->short_description;
         $product->long_description = $request->long_description;
         $product->availability = $request->availability;
+        // stock quantity: empty = not tracked; when tracked, availability follows it
+        $product->stock = $request->filled('stock') ? (int) $request->stock : null;
+        if ($product->stock !== null) {
+            $product->availability = $product->stock > 0 ? 'In stock' : 'Out of stock';
+        }
         if ($request->offer) {
             $product->offer = $request->offer;
         }else {
@@ -462,21 +475,28 @@ class ProductController extends Controller
 
     public function product_pricing_post(Request $request){
         $this->validate($request,[
-            'inside' => 'required',
-            'beside' => 'required',
-            'outside' => 'required',
-            'item_amount' => 'required',
             'product_id' => 'required',
             'status' => 'required',
         ]);
         // return $request;
         $product = Product::find($request->product_id);
 
-        // -------delete old pricing----------
-        ProductPrice::where('product_id',$product->id)->delete();
+        // Keep existing price rows (same id) and update them; delete only the rows removed from the form,
+        // because cart codes and landing page packages point at these ids.
+        $existing = ProductPrice::where('product_id',$product->id)->get()->keyBy('id');
+        $keep_ids = array_values(array_filter(array_map('intval', (array) $request->pricing_id), function ($id) use ($existing) {
+            return $id && $existing->has($id);
+        }));
+        $removed_ids = $existing->keys()->diff($keep_ids)->all();
+        if ($removed_ids) {
+            ProductPrice::whereIn('id',$removed_ids)->delete();
+            LandingPagePackage::whereIn('product_price_id',$removed_ids)->delete();
+        }
 
-        foreach ($request->pricing_id as $key => $pricing_id) {
-            $units = ProductUnit::where('product_id',$product->id)->orderBy('id','asc')->get();
+        $units = ProductUnit::where('product_id',$product->id)->orderBy('id','asc')->get();
+        $seen_codes = [];
+
+        foreach ((array) $request->pricing_id as $key => $pricing_id) {
             $code = null;
             $variant = null;
             $variant_code = null;
@@ -501,20 +521,35 @@ class ProductController extends Controller
 
 
             // -----------pricing save----------
-            $available = ProductPrice::where('product_id',$product->id)->where('code',$code)->first();
-            if (!$available) {
+            $pricing_id = (int) $pricing_id;
+            $price = in_array($pricing_id, $keep_ids) ? $existing->get($pricing_id) : null;
+
+            // Same variant twice in the form: keep the first one only
+            if (isset($seen_codes[$code])) {
+                if ($price) {
+                    $price->delete();
+                    LandingPagePackage::where('product_price_id',$price->id)->delete();
+                }
+                continue;
+            }
+            $seen_codes[$code] = true;
+
+            $is_new = !$price;
+            if ($is_new) {
                 $price = new ProductPrice();
-                $price->code = $code;
                 $price->product_id = $product->id;
-                $price->title = $title;
-                $price->variant = $variant;
-                $price->variant_code = $variant_code;
-                $price->sale_price = $request->sale_price[$key];
-                $price->old_price = $request->old_price[$key];
-                $price->feature = $request->feature[$key];
-                $price->save();
+            }
+            $price->code = $code;
+            $price->title = $title;
+            $price->variant = $variant;
+            $price->variant_code = $variant_code;
+            $price->sale_price = $request->sale_price[$key];
+            $price->old_price = $request->old_price[$key];
+            $price->feature = $request->feature[$key];
+            $price->save();
 
-
+            // Only new variants are sent to the accounts software
+            if ($is_new) {
                 // -------for software api ----
                 $category = Category::find($product->category_id);
                 if($product->brand_id){
@@ -542,10 +577,7 @@ class ProductController extends Controller
             }
         }
 
-        $product->inside = $request->inside;
-        $product->beside = $request->beside;
-        $product->outside = $request->outside;
-        $product->item_amount = $request->item_amount;
+        $product->free_delivery = $request->free_delivery ? 1 : 0;
         $product->advance = $request->advance;
         $product->status = $request->status;
         $product->save();

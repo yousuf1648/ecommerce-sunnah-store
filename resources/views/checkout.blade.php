@@ -44,22 +44,22 @@
                         <div class="address">
                             <div class="form-group">
                                 <label>Your Name (আপনার নাম) <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" name="name" value="{{ Auth::check() ? Auth::user()->name : '' }}" placeholder="Your Name" required>
+                                <input type="text" class="form-control" name="name" value="{{ old('name', Auth::check() ? Auth::user()->name : '') }}" placeholder="Your Name" required>
                             </div>
 
                             <div class="form-group">
                                 <label>Phone (আপনার ফোন নম্বর) <span class="text-danger">*</span></label>
-                                <input required type="text" id="phone" class="form-control" placeholder="01XXXXXXXXX" name="phone" value="{{ Auth::check() ? Auth::user()->phone : '' }}">
+                                <input required type="text" id="phone" class="form-control" placeholder="01XXXXXXXXX" name="phone" value="{{ old('phone', Auth::check() ? Auth::user()->phone : '') }}">
                             </div>
 
                             <div class="form-group">
                                 <label>Enter Your Full Address (আপনার ঠিকানা) <span class="text-danger">*</span></label>
-                                <textarea rows="3" class="form-control" name="address" placeholder="House number, Road number, Thana, District" required>{{ Auth::check() ? Auth::user()->address : '' }}</textarea>
+                                <textarea rows="3" class="form-control" name="address" placeholder="House number, Road number, Thana, District" required>{{ old('address', Auth::check() ? Auth::user()->address : '') }}</textarea>
                             </div>
 
                             <div class="form-group mb-0">
                                 <label>Comments (আপনার কোন মন্তব্য থাকলে এখানে লিখুন)</label>
-                                <textarea rows="2" class="form-control" name="comments" placeholder="আপনার কোন মন্তব্য থাকলে এখানে লিখুন"></textarea>
+                                <textarea rows="2" class="form-control" name="comments" placeholder="আপনার কোন মন্তব্য থাকলে এখানে লিখুন">{{ old('comments') }}</textarea>
                             </div>
                         </div>
                     </div>
@@ -78,7 +78,7 @@
                         <div class="order-summary">
                             @if ($carts)
                                 @php $total = 0; @endphp
-                                <p class="text-muted mb-2" style="font-size: 13px;">{{ count($carts) }} Product(s) in cart</p>
+                                <p class="text-muted mb-2" style="font-size: 13px;"><span id="ff-co-count">{{ count($carts) }}</span> Product(s) in cart</p>
 
                                 <table class="table ff-checkout-table w-100 checkout-data">
                                     <tbody>
@@ -88,22 +88,22 @@
                                                 if (!$v) continue;
                                                 $total += $v->sale_price * $details['quantity'];
                                             @endphp
-                                            <tr>
+                                            <tr class="ff-co-item">
                                                 <input type="hidden" name="code[]" value="{{ $code }}">
                                                 <input type="hidden" name="quantity[]" value="{{ $details['quantity'] }}">
-                                                <td width="14%">
+                                                <td width="14%" class="ff-co-thumb">
                                                     <img src="{{ Storage::disk('public')->url('product/cropped-'.$v->Product->cover_photo) }}" class="ff-checkout-thumb" alt="{{ $v->Product->title }}">
                                                 </td>
-                                                <td width="50%">
+                                                <td width="50%" class="ff-co-info">
                                                     <a href="{{ route('product_details', $v->Product->slug) }}" style="color:#212b36;">
-                                                        <strong>{{ $v->Product->title }}</strong>
+                                                        <strong class="ff-co-title">{{ $v->Product->title }}</strong>
                                                     </a>
-                                                    <div class="text-muted" style="font-size: 12px;">{!! $v->variant !!}</div>
+                                                    <div class="text-muted ff-co-variant" style="font-size: 12px;">{!! $v->variant !!}</div>
                                                 </td>
-                                                <td width="18%" class="text-nowrap">
+                                                <td width="18%" class="text-nowrap ff-co-qty">
                                                     <strong>{{ $v->sale_price }}৳</strong> × {{ $details['quantity'] }}
                                                 </td>
-                                                <td width="18%" class="text-right text-nowrap">
+                                                <td width="18%" class="text-right text-nowrap ff-co-total">
                                                     <strong>{{ number_format($v->sale_price * $details['quantity']) }}৳</strong>
                                                     <a class="ff-checkout-remove" href="{{ route('cart_remove', $code) }}" title="Remove">×</a>
                                                 </td>
@@ -115,18 +115,23 @@
                                             <td colspan="3"><strong>Subtotal</strong></td>
                                             <td class="text-right"><strong><span id="sub_total_show">{{ number_format($total) }}</span>৳</strong></td>
                                         </tr>
-                                        <tr class="woocommerce-shipping-totals shipping">
+                                        <tr class="woocommerce-shipping-totals shipping ff-co-shipping">
                                             <td colspan="1"><strong>Shipping</strong></td>
                                             <td class="text-right" colspan="3" data-title="Shipping">
                                                 <select required name="shipping" id="shipping" class="ff-checkout-shipping-select">
                                                     <option value="">-- Select Area --</option>
-                                                    <option value="inside">Inside Dhaka {{$inside}} BDT</option>
+                                                    @php $shipLabel = function ($n) { return $n > 0 ? number_format($n).' ৳' : 'ফ্রি'; }; @endphp
+                                                    <option value="inside" {{ old('shipping') == 'inside' ? 'selected' : '' }}>Inside Dhaka - {{ $shipLabel($inside) }}</option>
                                                     @foreach (citys() as $city)
-                                                        <option value="beside">{{$city->name}} {{$beside}} BDT</option>
+                                                        <option value="beside">{{$city->name}} - {{ $shipLabel($beside) }}</option>
                                                     @endforeach
-                                                    <option value="outside">Outside Dhaka {{$outside}} BDT</option>
+                                                    <option value="outside" {{ old('shipping') == 'outside' ? 'selected' : '' }}>Outside Dhaka - {{ $shipLabel($outside) }}</option>
                                                 </select>
                                             </td>
+                                        </tr>
+                                        <tr id="discount_row" style="display:none;">
+                                            <td colspan="3"><strong>Discount</strong></td>
+                                            <td class="text-right text-danger"><strong>-<span id="discount_show">0</span>৳</strong></td>
                                         </tr>
                                         <tr class="ff-checkout-total-row">
                                             <td colspan="3"><strong>TOTAL</strong></td>
@@ -168,35 +173,45 @@
                                                 <span class="badge-dark" id="product_advance">{{$advance}}</span> টাকা প্রদান করতে হবে।
                                                 এই টাকাটা টোটাল বিল থেকে বাদ দেওয়া হবে।
                                                </p>
-                                                <p>
-                                                ২. অনুগ্রহ করে <span class="badge-dark">বিকাশ / নগদ</span> থেকে পেমেন্ট করার জন্য
-                                                <span class="text-highlight">( 01319515133 )</span> নম্বরে বিকাশ/নগদ এর মাধ্যমে <span class="badge-dark">Send Money</span> করুন।
-                                                </p>
-                                                <p>
+                                                @php $payAccounts = payment_accounts(); @endphp
+                                                <p>২. নিচের যেকোনো নম্বরে টাকা পাঠান:</p>
+                                                @forelse ($payAccounts as $method => $acc)
+                                                    <div class="ff-pay-acc">
+                                                        <span class="badge-dark">{{ $acc['bn'] }} ({{ $acc['type'] }})</span>
+                                                        <span class="text-highlight">{{ $acc['number'] }}</span>
+                                                        <small>{{ $acc['type'] == 'Merchant' ? 'Payment অপশন থেকে পেমেন্ট করুন' : 'Send Money করুন' }}</small>
+                                                    </div>
+                                                @empty
+                                                    <p class="text-danger">পেমেন্ট নম্বর এখনো যোগ করা হয়নি। অর্ডারের জন্য আমাদের ফোন করুন।</p>
+                                                @endforelse
+                                                @if (!empty(website()->phone))
+                                                <p class="mt-2">
                                                 ৩. যেকোনো ধরনের তথ্যের জন্য
-                                                <a href="tel:01957995131" class="phone-link">01957995131</a> নম্বরে ফোন করুন।
+                                                <a href="tel:{{ website()->phone }}" class="phone-link">{{ website()->phone }}</a> নম্বরে ফোন করুন।
                                                 </p>
+                                                @endif
                                             </div>
                                         </div>
 
                                         <div class="form-group clearfix">
-                                            <label>আপনি কোন মাধ্যমে টাকা পাঠিয়েছেন সেটি সিলেক্ট করুন <i class="text-danger"> *</i></label>
+                                            <label>আপনি কোন মাধ্যমে টাকা পাঠিয়েছেন সেটি সিলেক্ট করুন <i class="text-danger"> *</i></label>
                                             <select name="advance_method" id="advance_method" class="form-control">
-                                                <option value="">-- বিকাশ/নগদ বাছাই করুন --</option>
-                                                <option value="Bkash">Bkash ( Personal )</option>
-                                                <option value="Nagad">Nagad ( Personal )</option>
+                                                <option value="">-- মাধ্যম বাছাই করুন --</option>
+                                                @foreach ($payAccounts as $method => $acc)
+                                                    <option value="{{ $method }}" {{ old('advance_method') == $method ? 'selected' : '' }}>{{ $acc['name'] }} ( {{ $acc['type'] }} )</option>
+                                                @endforeach
                                             </select>
                                         </div>
 
                                         <div id="account_details">
                                             <div class="form-group">
-                                                <label>আপনার বিকাশ/নগদ নম্বর লিখুন <i class="text-danger"> *</i></label>
-                                                <input type="text" id="ac_no" class="form-control" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন সেটা লিখুন।" pattern="\+?[0-9]*" title="Enter your real number like: 01XXXXXXXXX OR +8801XXXXXXXXX" minlength="11" maxlength="15" name="ac_no" value="">
+                                                <label>যে নম্বর থেকে টাকা পাঠিয়েছেন <i class="text-danger"> *</i></label>
+                                                <input type="text" id="ac_no" class="form-control" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন সেটা লিখুন।" pattern="\+?[0-9]*" title="Enter your real number like: 01XXXXXXXXX OR +8801XXXXXXXXX" minlength="11" maxlength="15" name="ac_no" value="{{ old('ac_no') }}">
                                             </div>
 
                                             <div class="form-group">
                                                 <label>Transaction ID <i class="text-danger"> *</i></label>
-                                                <input type="text" id="adv_trans_id" class="form-control" placeholder="বিকাশ/নগদ এর Transaction ID লিখুন।" name="adv_trans_id" value="">
+                                                <input type="text" id="adv_trans_id" class="form-control" placeholder="Transaction ID (TrxID) লিখুন।" name="adv_trans_id" value="{{ old('adv_trans_id') }}">
                                             </div>
                                         </div>
                                     </div>
@@ -216,5 +231,5 @@
 @endsection
 
 @push('js')
-    <script src="{{ asset('js/checkout.js') }}"></script>
+    <script src="{{ asset('js/checkout.js') }}?v={{ filemtime(public_path('js/checkout.js')) }}"></script>
 @endpush

@@ -47,6 +47,7 @@ h2:after{content:"";display:block;width:54px;height:4px;background:linear-gradie
 img{max-width:100%;height:auto;border-radius:14px;display:block;margin:0 auto}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center;background:linear-gradient(180deg,var(--g),var(--gd));color:#fff;border:0;border-radius:50px;padding:14px 18px;font-size:19px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 8px 20px rgba(21,128,61,.35);font-family:inherit}
 .btn:hover{filter:brightness(1.07)}
+.btn.o{background:#ffc107;color:#212b36;box-shadow:0 8px 16px rgba(255,193,7,.24)}
 .hero .btn{animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
@@ -112,8 +113,10 @@ footer.ft:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22
 .call{animation:slideup .6s ease both}
 @keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
 .call .btn{flex:1;margin:0;padding:11px;font-size:16px;position:relative;overflow:hidden;animation:ring 2s infinite}
-.call .btn.c{background:var(--dark);animation:none;--rc:15,46,28}
-.call .btn:not(.c){--rc:21,128,61}
+.call .btn.c{background:linear-gradient(180deg,var(--g),var(--gd));animation:none;--rc:21,128,61}
+.call .btn{min-width:0;white-space:nowrap}
+@media(max-width:480px){.call{gap:6px;padding:8px}.call .btn{font-size:14px;padding:11px 4px;gap:4px}}
+.call .btn.o{--rc:255,193,7}
 .call .btn.c svg{animation:shake 1.8s infinite;transform-origin:50% 50%}
 .call .btn:not(.c) svg{animation:bounce 1.2s infinite}
 .call .btn:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 2.8s infinite}
@@ -121,7 +124,12 @@ footer.ft:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22
 @keyframes shine{0%{left:-60%}60%,100%{left:130%}}
 @keyframes shake{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(-18deg)}70%{transform:rotate(16deg)}75%{transform:rotate(-14deg)}80%{transform:rotate(12deg)}85%{transform:rotate(0)}}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){.call,.call *,.hero .btn{animation:none!important}}
+.wa-float{position:fixed;right:14px;bottom:86px;z-index:10;width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(37,211,102,.45);animation:waring 2.2s infinite;transition:transform .2s}
+.wa-float:hover{transform:scale(1.07)}
+.wa-float svg{width:30px;height:30px;fill:currentColor}
+@keyframes waring{0%{box-shadow:0 6px 18px rgba(37,211,102,.45),0 0 0 0 rgba(37,211,102,.5)}70%,100%{box-shadow:0 6px 18px rgba(37,211,102,.45),0 0 0 14px rgba(37,211,102,0)}}
+@media(max-width:480px){.wa-float{right:10px;bottom:76px;width:50px;height:50px}.wa-float svg{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.call,.call *,.hero .btn,.wa-float{animation:none!important}}
 @media(max-width:420px){.rel .buy{font-size:14px;padding:9px 6px;gap:5px}.rel .buy svg{width:16px;height:16px}.card.rel{padding:16px 8px}.rel h2{font-size:22px;margin-bottom:14px}.rel .grid{gap:8px}.rel .it{padding:8px;border-radius:22px}.rel .it img{border-radius:16px}.rel .n{font-size:17px;margin:8px 0 8px}}
 @media(max-width:380px){h1{font-size:24px}.nav{display:none}}
 </style>
@@ -143,7 +151,7 @@ footer.ft:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22
             <div class="media"><img src="{{ Storage::disk('public')->url('product/'.$product->cover_photo) }}" alt="{{ $page->headline }}"></div>
         @endif
         <div class="txt">
-            <a href="#order" class="btn"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.5a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg>{{ $page->button_text }}</a>
+            <a href="#order" class="btn o"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.5a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg>{{ $page->button_text }}</a>
             <div class="trust">
                 <div><svg class="i" viewBox="0 0 24 24"><path d="M1 3h13v13H1zM14 8h4l4 4v4h-8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></svg>সারা দেশে ডেলিভারি</div>
                 <div><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>ক্যাশ অন ডেলিভারি</div>
@@ -226,7 +234,7 @@ footer.ft:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22
             <label class="f"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>সম্পূর্ণ ঠিকানা</label>
             <textarea class="t" name="address" rows="3" required>{{ old('address') }}</textarea>
 
-            @php $freeShip = !((int) $product->inside || (int) $product->beside || (int) $product->outside); @endphp
+            @php $rates = delivery_rates(); $freeShip = $product->free_delivery || !($rates['inside'] || $rates['beside'] || $rates['outside']); @endphp
             @if($freeShip)
                 <input type="hidden" name="shipping" id="shipping" value="inside">
             @else
@@ -277,22 +285,27 @@ footer.ft:before{content:"";position:absolute;left:0;right:0;top:-22px;height:22
     </div>
 </footer>
 
+@php $lpWa = whatsapp_number(); @endphp
+    @if($lpWa)<a class="wa-float" aria-label="WhatsApp" title="WhatsApp-এ অর্ডার করুন" href="https://wa.me/{{ $lpWa }}?text={{ urlencode('আসসালামু আলাইকুম, আমি "' . $product->title . '" পণ্যটি অর্ডার করতে চাই।') }}" target="_blank" rel="noopener"><svg viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg></a>@endif
+
 <div class="call">
-    @if($page->phone)<a class="btn c" href="tel:{{ $page->phone }}"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>কল করুন</a>@endif
-    <a class="btn" href="#order"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.5a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg>{{ $page->button_text }}</a>
+    @php $lpPhone = website()->phone ?? ''; @endphp
+    @if($lpPhone)<a class="btn c" href="tel:{{ preg_replace('/[^0-9+]/', '', strip_tags($lpPhone)) }}"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>কল করুন</a>@endif
+    <a class="btn o" href="#order"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.5a1.5 1.5 0 0 0 1.5 1.1h8.6a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg>{{ $page->button_text }}</a>
 </div>
 
 <script>
 (function(){
-  var rates={inside:{{ (int) $product->inside }},beside:{{ (int) $product->beside }},outside:{{ (int) $product->outside }}};
-  var per=Math.max(1,{{ (int) $product->item_amount }});
+  @php $jsRates = $product->free_delivery ? ['inside' => 0, 'beside' => 0, 'outside' => 0] : delivery_rates(); @endphp
+  var rates={inside:{{ $jsRates['inside'] }},beside:{{ $jsRates['beside'] }},outside:{{ $jsRates['outside'] }}};
+  var perItems={{ (int) (website()->delivery_item_limit ?? 0) }};
   var q=document.getElementById('qty'),sel=document.getElementById('shipping');
   function fmt(n){return n.toLocaleString('en-US')+'৳';}
   function calc(){
     var r=document.querySelector('input[name=package]:checked');
     var qty=Math.max(1,Math.min(20,parseInt(q.value)||1));
     var sub=r?parseInt(r.dataset.price)*qty:0;
-    var ship=(rates[sel.value]||0)*Math.ceil(qty/per);
+    var ship=(rates[sel.value]||0)*(perItems>0?Math.ceil(qty/perItems):1);
     document.getElementById('sSub').textContent=fmt(sub);
     document.getElementById('sShip').textContent=ship>0?fmt(ship):'ফ্রি';
     document.getElementById('sTot').textContent=fmt(sub+ship);

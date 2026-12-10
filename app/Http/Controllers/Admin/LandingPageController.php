@@ -18,11 +18,29 @@ use App\Http\Controllers\Controller;
 
 class LandingPageController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $title = 'Landing Pages';
-        $pages = LandingPage::with('Product')->orderBy('id', 'desc')->paginate(30);
-        return view('admin.landing.index', compact('title', 'pages'));
+        $search = trim((string) $request->search);
+        $status = in_array($request->status, ['Active', 'Inactive']) ? $request->status : '';
+
+        $query = LandingPage::with('Product')->withCount('orders')->orderBy('id', 'desc');
+        if ($search !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $search) . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('slug', 'like', $like)
+                  ->orWhere('headline', 'like', $like)
+                  ->orWhereHas('Product', function ($p) use ($like) {
+                      $p->where('title', 'like', $like)->orWhere('product_code', 'like', $like);
+                  });
+            });
+        }
+        if ($status) {
+            $query->where('status', $status);
+        }
+
+        $pages = $query->paginate(30)->appends(['search' => $search, 'status' => $status]);
+        return view('admin.landing.index', compact('title', 'pages', 'search', 'status'));
     }
 
     public function edit(Product $product)
@@ -60,7 +78,6 @@ class LandingPageController extends Controller
             'subheadline' => 'nullable|max:500',
             'banner_text' => 'nullable|max:255',
             'video_url' => 'nullable|max:500',
-            'phone' => 'nullable|max:30',
             'button_text' => 'nullable|max:100',
             'shipping_note' => 'nullable|max:255',
             'hero_image' => 'nullable|mimes:jpeg,jpg,png,gif,webp|max:5120',
@@ -113,7 +130,6 @@ class LandingPageController extends Controller
             $page->description = $request->description;
             $page->features = $request->features;
             $page->benefits = $request->benefits;
-            $page->phone = $request->phone;
             $page->button_text = $request->button_text ?: 'অর্ডার করতে চাই';
             $page->shipping_note = $request->shipping_note;
             $page->show_related = $request->has('show_related') ? 1 : 0;
