@@ -11,7 +11,8 @@
 |
 */
 
-Route::get('sitemap.xml','SitemapController@index');
+Route::get('sitemap.xml','SitemapController@index')->name('sitemap');
+Route::get('robots.txt','SitemapController@robots');
 Route::get('/','HomeController@welcome')->name('home');
 Route::get('/policy/{slug}','HomeController@policy')->name('policy');
 Route::get('/contact','HomeController@contact')->name('contact');

@@ -25,5 +25,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Schema::defaultStringLength(191);
+
+        // rebuild sitemap.xml as soon as any public content changes
+        $models = [\App\Product::class, \App\Category::class, \App\Brand::class, \App\Policy::class, \App\LandingPage::class];
+        foreach ($models as $model) {
+            $model::saved(function () { \App\Http\Controllers\SitemapController::clearCache(); });
+            $model::deleted(function () { \App\Http\Controllers\SitemapController::clearCache(); });
+        }
     }
 }
