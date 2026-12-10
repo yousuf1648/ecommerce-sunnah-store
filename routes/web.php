@@ -164,6 +164,7 @@ Route::group(['as'=>'admin.','prefix'=>'admin','namespace'=>'Admin','middleware'
     Route::resource('banner','BannerController');
     Route::resource('video','VideoController');
     // for contact message
+    Route::post('message/bulk-delete','MessageController@bulkDelete')->name('message.bulk_delete');
     Route::resource('message','MessageController');
 
     // for website setting

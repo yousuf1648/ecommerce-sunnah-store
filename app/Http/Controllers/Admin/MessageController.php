@@ -36,4 +36,25 @@ class MessageController extends Controller
         Toastr::success('Message Successfully Deleted!' ,'Success');
         return redirect()->back();
     }
+
+    /**
+     * Delete selected messages, or all messages when "all" is requested.
+     */
+    public function bulkDelete(Request $request)
+    {
+        if ($request->input('all') == 1) {
+            $count = Contact_us::count();
+            Contact_us::query()->delete();
+        } else {
+            $ids = array_filter((array) $request->input('ids', []), 'is_numeric');
+            if (empty($ids)) {
+                Toastr::error('কোনো মেসেজ সিলেক্ট করা হয়নি!', 'Error');
+                return redirect()->back();
+            }
+            $count = Contact_us::whereIn('id', $ids)->delete();
+        }
+
+        Toastr::success($count . ' টি মেসেজ ডিলিট হয়েছে!', 'Success');
+        return redirect()->back();
+    }
 }
