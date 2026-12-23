@@ -29,14 +29,14 @@
 
                     <div class="product-img-holder ff-pd-img-holder">
                         <div id="main_image_0" class="product-img--main active" data-scale="2.0" data-image="{{ Storage::disk('public')->url('product/'.$product->cover_photo) }}">
-                            <img class="main-img" src="{{ Storage::disk('public')->url('product/'.$product->cover_photo) }}" title="{{ $product->title }}" alt="{{ $product->title }}" />
+                            <img width="658" height="823" class="main-img" src="{{ Storage::disk('public')->url('product/'.$product->cover_photo) }}" title="{{ $product->title }}" alt="{{ $product->title }}" />
                         </div>
 
                         @if ($product->others_photo)
                             @php $post_image = explode("|", $product->others_photo); @endphp
                             @foreach($post_image as $key => $s_image)
                                 <div id="main_image_{{ $key+1 }}" class="product-img--main" data-scale="2.0" data-image="{{ Storage::disk('public')->url('product/'.$s_image) }}">
-                                    <img class="main-img" src="{{ Storage::disk('public')->url('product/'.$s_image) }}" title="{{ $product->title }}" alt="{{ $product->title }}" />
+                                    <img width="658" height="823" class="main-img" src="{{ Storage::disk('public')->url('product/'.$s_image) }}" title="{{ $product->title }}" alt="{{ $product->title }}" />
                                 </div>
                             @endforeach
                         @endif
