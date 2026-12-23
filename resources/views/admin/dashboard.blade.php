@@ -51,7 +51,9 @@
     .db-title a:hover { color: var(--g); }
 
     .db-two { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); margin-bottom: 18px; }
-    @media (max-width: 991px) { .db-two { grid-template-columns: 1fr; } }
+    /* grid item যেন ভেতরের table/nowrap কনটেন্টের জন্য স্ক্রিনের বাইরে না যায় */
+    .db-grid > * { min-width: 0; }
+    @media (max-width: 991px) { .db-two { grid-template-columns: minmax(0, 1fr); } }
 
     /* week chart */
     .db-chart { display: flex; flex-direction: column; }
@@ -107,6 +109,36 @@
     .ls .q { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 20px; }
     .ls .q0 { background: #fde8e8; color: #b91c1c; } .ls .q1 { background: #fff4db; color: #b45309; }
     .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 18px 0; }
+
+    /* mobile */
+    @media (max-width: 575px) {
+        .db { padding: 12px 0 20px; }
+        .db-grid { gap: 12px; }
+        .db-head { padding: 16px; border-radius: 12px; margin-bottom: 14px; }
+        .db-head h1 { font-size: 18px; }
+        .db-actions { width: 100%; }
+        .db-actions a { flex: 1 1 auto; justify-content: center; padding: 7px 10px; font-size: 12px; }
+        .db-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
+        .db-two { margin-bottom: 12px; }
+        .db-card { padding: 14px; border-radius: 12px; }
+        .db-kpi .ico { width: 34px; height: 34px; font-size: 15px; margin-bottom: 8px; }
+        .db-kpi .val { font-size: 20px; }
+        .db-kpi .sub { font-size: 11px; }
+        .wk { gap: 5px; min-height: 170px; }
+        .wk-amt { font-size: 9px; }
+        .wk-day { font-size: 11px; }
+        .wk-day small { display: none; }
+        /* recent orders: table কে card list বানানো */
+        .ro thead { display: none; }
+        .ro, .ro tbody, .ro tr, .ro td { display: block; width: 100%; }
+        .ro tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid #f1f2f4; }
+        .ro tr:last-child { border-bottom: 0; }
+        .ro td { padding: 0; border: 0; width: auto; }
+        .ro td:nth-child(3), .ro td:nth-child(4), .ro td:nth-child(5) { text-align: right; }
+        .ro td:nth-child(5) { grid-column: 2; font-size: 11px; }
+        .mini b { font-size: 18px; }
+    }
+    @media (max-width: 359px) { .db-kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>
 @endpush
 

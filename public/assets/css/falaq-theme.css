@@ -1002,13 +1002,17 @@ img {
   position: relative;
   overflow: hidden;
   background: #f9fafb;
-  aspect-ratio: 1 / 1;
+}
+
+.p-item-img > a {
+  display: block;
+  height: auto;
 }
 
 .p-item-img img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-width: 100%;
   display: block;
   transition: transform 0.35s ease;
 }

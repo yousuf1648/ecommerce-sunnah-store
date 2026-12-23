@@ -94,28 +94,28 @@ class ProductController extends Controller
         {
             //make unique name for cover_photo
             $currentDate = Carbon::now()->toDateString();
-            $cimagename = $slug.'-'.$currentDate.'-'.uniqid().'.'.$cover_photo->getClientOriginalExtension();
+            $cimagename = $slug.'-'.$currentDate.'-'.uniqid().'.webp';
             //check product dir is exists
             if (!Storage::disk('public')->exists('product'))
             {
                 Storage::disk('public')->makeDirectory('product');
             }
             // resize cover_photo for product and upload
-            $resize_image = Image::make($cover_photo)->resize(700,700,function ($constraint) {
+            $resize_image = Image::make($cover_photo)->resize(560, 700, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(560, 700, "center", false, "#ffffff")->stream('webp', 80);
             Storage::disk('public')->put('product/'.$cimagename,$resize_image);
 
             // resize image for product and upload
-            $resize_image = Image::make($cover_photo)->resize(240  ,240,function ($constraint) {
-                                                        $constraint->aspectRatio();
-                                                    })->stream();
+            $resize_image = Image::make($cover_photo)->resize(255, 319, function ($constraint) {
+                                                            $constraint->aspectRatio();
+                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
             Storage::disk('public')->put('product/xxsmall-'.$cimagename,$resize_image);
 
             // resize image for product and upload
-            $resize_image = Image::make($cover_photo)->resize(180,180,function ($constraint) {
-                                                        $constraint->aspectRatio();
-                                                    })->stream();
+            $resize_image = Image::make($cover_photo)->resize(180, 225, function ($constraint) {
+                                                            $constraint->aspectRatio();
+                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
             Storage::disk('public')->put('product/cropped-'.$cimagename,$resize_image);
 
         } else {
@@ -129,7 +129,7 @@ class ProductController extends Controller
             foreach ($images as $key => $image) {
                 // make unique name for image
                 $currentDate = Carbon::now()->toDateString();
-                $imagename = $slug.'-'.$currentDate.'-'.uniqid().'.'.$image->getClientOriginalExtension();
+                $imagename = $slug.'-'.$currentDate.'-'.uniqid().'.webp';
                 $img_arr[$key] =$imagename;
                 //check product dir is exists
                 if (!Storage::disk('public')->exists('product'))
@@ -137,22 +137,22 @@ class ProductController extends Controller
                     Storage::disk('public')->makeDirectory('product');
                 }
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(700,700,function ($constraint) {
+                $resize_image = Image::make($image)->resize(560, 700, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(560, 700, "center", false, "#ffffff")->stream('webp', 80);
                 Storage::disk('public')->put('product/'.$imagename,$resize_image);
 
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(240,240,function ($constraint) {
+                $resize_image = Image::make($image)->resize(255, 319, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
                 Storage::disk('public')->put('product/xxsmall-'.$imagename,$resize_image);
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(180,180,function ($constraint) {
+                $resize_image = Image::make($image)->resize(180, 225, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
                 Storage::disk('public')->put('product/cropped-'.$imagename,$resize_image);
 
             }
@@ -286,7 +286,7 @@ class ProductController extends Controller
         {
             //make unique name for cover_photo
             $currentDate = Carbon::now()->toDateString();
-            $cimagename = $slug.'-'.$currentDate.'-'.uniqid().'.'.$cover_photo->getClientOriginalExtension();
+            $cimagename = $slug.'-'.$currentDate.'-'.uniqid().'.webp';
             //check product dir is exists
             if (!Storage::disk('public')->exists('product'))
             {
@@ -310,21 +310,21 @@ class ProductController extends Controller
             }
 
             // resize cover_photo for product and upload
-            $resize_image = Image::make($cover_photo)->resize(700,700,function ($constraint) {
+            $resize_image = Image::make($cover_photo)->resize(560, 700, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(560, 700, "center", false, "#ffffff")->stream('webp', 80);
             Storage::disk('public')->put('product/'.$cimagename,$resize_image);
 
             // resize image for product and upload
-            $resize_image = Image::make($cover_photo)->resize(240  ,240,function ($constraint) {
-                                                        $constraint->aspectRatio();
-                                                    })->stream();
+            $resize_image = Image::make($cover_photo)->resize(255, 319, function ($constraint) {
+                                                            $constraint->aspectRatio();
+                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
             Storage::disk('public')->put('product/xxsmall-'.$cimagename,$resize_image);
 
             // resize image for product and upload
-            $resize_image = Image::make($cover_photo)->resize(180,180,function ($constraint) {
-                                                        $constraint->aspectRatio();
-                                                    })->stream();
+            $resize_image = Image::make($cover_photo)->resize(180, 225, function ($constraint) {
+                                                            $constraint->aspectRatio();
+                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
             Storage::disk('public')->put('product/cropped-'.$cimagename,$resize_image);
 
         } else {
@@ -357,7 +357,7 @@ class ProductController extends Controller
             foreach ($images as $key => $image) {
                 // make unique name for image
                 $currentDate = Carbon::now()->toDateString();
-                $imagename = $slug.'-'.$currentDate.'-'.uniqid().'.'.$image->getClientOriginalExtension();
+                $imagename = $slug.'-'.$currentDate.'-'.uniqid().'.webp';
                 $img_arr[$key] =$imagename;
                 //check product dir is exists
                 if (!Storage::disk('public')->exists('product'))
@@ -366,22 +366,22 @@ class ProductController extends Controller
                 }
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(700,700,function ($constraint) {
+                $resize_image = Image::make($image)->resize(560, 700, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(560, 700, "center", false, "#ffffff")->stream('webp', 80);
                 Storage::disk('public')->put('product/'.$imagename,$resize_image);
 
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(240,240,function ($constraint) {
+                $resize_image = Image::make($image)->resize(255, 319, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
                 Storage::disk('public')->put('product/xxsmall-'.$imagename,$resize_image);
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(180,180,function ($constraint) {
+                $resize_image = Image::make($image)->resize(180, 225, function ($constraint) {
                                                             $constraint->aspectRatio();
-                                                        })->stream();
+                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
                 Storage::disk('public')->put('product/cropped-'.$imagename,$resize_image);
 
             }

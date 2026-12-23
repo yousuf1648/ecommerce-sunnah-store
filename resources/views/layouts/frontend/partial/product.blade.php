@@ -21,9 +21,9 @@
         <div class="p-item-img">
             <a href="{{ route('product_details', $product->slug) }}">
                 @mobile
-                    <img src="{{ Storage::disk('public')->url('product/cropped-'.$product->cover_photo) }}" alt="{{ $product->title }}" width="228" height="228" loading="lazy" />
+                    <img src="{{ Storage::disk('public')->url('product/cropped-'.$product->cover_photo) }}" alt="{{ $product->title }}" width="255" height="319" loading="lazy" />
                 @elsemobile
-                    <img src="{{ Storage::disk('public')->url('product/xxsmall-'.$product->cover_photo) }}" alt="{{ $product->title }}" width="228" height="228" loading="lazy" />
+                    <img src="{{ Storage::disk('public')->url('product/xxsmall-'.$product->cover_photo) }}" alt="{{ $product->title }}" width="255" height="319" loading="lazy" />
                 @endmobile
             </a>
         </div>
