@@ -102,20 +102,20 @@ class ProductController extends Controller
             }
             // resize cover_photo for product and upload
             $resize_image = Image::make($cover_photo)->resize(658, 823, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(658, 823, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
             Storage::disk('public')->put('product/'.$cimagename,$resize_image);
 
             // resize image for product and upload
             $resize_image = Image::make($cover_photo)->resize(255, 319, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
             Storage::disk('public')->put('product/xxsmall-'.$cimagename,$resize_image);
 
             // resize image for product and upload
             $resize_image = Image::make($cover_photo)->resize(180, 225, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
             Storage::disk('public')->put('product/cropped-'.$cimagename,$resize_image);
 
         } else {
@@ -138,21 +138,21 @@ class ProductController extends Controller
                 }
                 // resize image for product and upload
                 $resize_image = Image::make($image)->resize(658, 823, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(658, 823, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
                 Storage::disk('public')->put('product/'.$imagename,$resize_image);
 
 
                 // resize image for product and upload
                 $resize_image = Image::make($image)->resize(255, 319, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
                 Storage::disk('public')->put('product/xxsmall-'.$imagename,$resize_image);
 
                 // resize image for product and upload
                 $resize_image = Image::make($image)->resize(180, 225, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
                 Storage::disk('public')->put('product/cropped-'.$imagename,$resize_image);
 
             }
@@ -311,20 +311,20 @@ class ProductController extends Controller
 
             // resize cover_photo for product and upload
             $resize_image = Image::make($cover_photo)->resize(658, 823, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(658, 823, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
             Storage::disk('public')->put('product/'.$cimagename,$resize_image);
 
             // resize image for product and upload
             $resize_image = Image::make($cover_photo)->resize(255, 319, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
             Storage::disk('public')->put('product/xxsmall-'.$cimagename,$resize_image);
 
             // resize image for product and upload
             $resize_image = Image::make($cover_photo)->resize(180, 225, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
             Storage::disk('public')->put('product/cropped-'.$cimagename,$resize_image);
 
         } else {
@@ -367,21 +367,21 @@ class ProductController extends Controller
 
                 // resize image for product and upload
                 $resize_image = Image::make($image)->resize(658, 823, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(658, 823, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
                 Storage::disk('public')->put('product/'.$imagename,$resize_image);
 
 
                 // resize image for product and upload
                 $resize_image = Image::make($image)->resize(255, 319, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(255, 319, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
                 Storage::disk('public')->put('product/xxsmall-'.$imagename,$resize_image);
 
                 // resize image for product and upload
                 $resize_image = Image::make($image)->resize(180, 225, function ($constraint) {
-                                                            $constraint->aspectRatio();
-                                                        })->resizeCanvas(180, 225, "center", false, "#ffffff")->stream('webp', 80);
+                                                        $constraint->aspectRatio();
+                                                    })->stream();
                 Storage::disk('public')->put('product/cropped-'.$imagename,$resize_image);
 
             }
