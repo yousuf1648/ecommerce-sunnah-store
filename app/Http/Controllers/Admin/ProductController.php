@@ -113,7 +113,7 @@ class ProductController extends Controller
             Storage::disk('public')->put('product/xxsmall-'.$cimagename,$resize_image);
 
             // resize image for product and upload
-            $resize_image = Image::make($cover_photo)->resize(180, 225, function ($constraint) {
+            $resize_image = Image::make($cover_photo)->resize(255, 319, function ($constraint) {
                                                         $constraint->aspectRatio();
                                                     })->stream();
             Storage::disk('public')->put('product/cropped-'.$cimagename,$resize_image);
@@ -150,7 +150,7 @@ class ProductController extends Controller
                 Storage::disk('public')->put('product/xxsmall-'.$imagename,$resize_image);
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(180, 225, function ($constraint) {
+                $resize_image = Image::make($image)->resize(255, 319, function ($constraint) {
                                                         $constraint->aspectRatio();
                                                     })->stream();
                 Storage::disk('public')->put('product/cropped-'.$imagename,$resize_image);
@@ -322,7 +322,7 @@ class ProductController extends Controller
             Storage::disk('public')->put('product/xxsmall-'.$cimagename,$resize_image);
 
             // resize image for product and upload
-            $resize_image = Image::make($cover_photo)->resize(180, 225, function ($constraint) {
+            $resize_image = Image::make($cover_photo)->resize(255, 319, function ($constraint) {
                                                         $constraint->aspectRatio();
                                                     })->stream();
             Storage::disk('public')->put('product/cropped-'.$cimagename,$resize_image);
@@ -379,7 +379,7 @@ class ProductController extends Controller
                 Storage::disk('public')->put('product/xxsmall-'.$imagename,$resize_image);
 
                 // resize image for product and upload
-                $resize_image = Image::make($image)->resize(180, 225, function ($constraint) {
+                $resize_image = Image::make($image)->resize(255, 319, function ($constraint) {
                                                         $constraint->aspectRatio();
                                                     })->stream();
                 Storage::disk('public')->put('product/cropped-'.$imagename,$resize_image);
